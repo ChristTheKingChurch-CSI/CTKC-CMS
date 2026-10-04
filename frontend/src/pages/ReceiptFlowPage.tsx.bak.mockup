@@ -1,0 +1,466 @@
+// @ts-nocheck
+import React from 'react';
+
+export function ReceiptFlowPage() {
+  return (
+    <div className="w-full">
+      <div className="flex flex-col w-full gap-space-lg pb-16">
+
+<div className="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div className="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+
+<nav aria-label="Progress" className="w-full max-w-3xl">
+<ol className="flex items-center justify-between w-full">
+
+<li className="flex items-center gap-space-xs text-primary-container">
+<span className="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md text-label-md">
+<span className="material-symbols-outlined text-[16px]">check</span>
+</span>
+<div className="flex flex-col">
+<span className="font-label-md text-label-md text-primary font-semibold">1. Identify</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant hidden sm:inline">CTKC001 Selected</span>
+</div>
+</li>
+<li className="flex-1 mx-space-sm h-0.5 bg-secondary-container rounded-full"></li>
+
+<li className="flex items-center gap-space-xs text-primary-container">
+<span className="w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-md text-label-md shadow-sm ring-2 ring-primary-container/20 ring-offset-2">
+              2
+            </span>
+<div className="flex flex-col">
+<span className="font-label-md text-label-md text-primary font-bold">2. Enter Ledger</span>
+<span className="font-body-sm text-body-sm text-secondary font-medium hidden sm:inline">Active Form</span>
+</div>
+</li>
+<li className="flex-1 mx-space-sm h-0.5 bg-surface-container-highest rounded-full"></li>
+
+<li className="flex items-center gap-space-xs opacity-60">
+<span className="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-md text-label-md">
+              3
+            </span>
+<div className="flex flex-col">
+<span className="font-label-md text-label-md text-on-surface-variant">3. Review</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant hidden sm:inline">Verification</span>
+</div>
+</li>
+<li className="flex-1 mx-space-sm h-0.5 bg-surface-container-highest rounded-full"></li>
+
+<li className="flex items-center gap-space-xs opacity-60">
+<span className="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-md text-label-md">
+              4
+            </span>
+<div className="flex flex-col">
+<span className="font-label-md text-label-md text-on-surface-variant">4. Issue Receipt</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant hidden sm:inline">PDF &amp; SMS</span>
+</div>
+</li>
+</ol>
+</nav>
+
+<div className="flex items-center gap-space-sm self-end md:self-auto bg-surface-container-low px-space-md py-1 rounded-lg">
+<span className="material-symbols-outlined text-[18px] text-secondary">event</span>
+<div className="flex flex-col text-right">
+<span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Liturgical Session</span>
+<span className="font-label-md text-label-md text-primary">Sunday Stewardship • Wk 28</span>
+</div>
+</div>
+</div>
+</div>
+
+<section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm relative overflow-hidden">
+
+<div className="absolute -right-12 -bottom-12 w-48 h-48 bg-secondary-fixed/30 rounded-full blur-2xl pointer-events-none"></div>
+<div className="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg relative z-10">
+
+<div className="flex items-start gap-space-md min-w-0">
+<div className="w-14 h-14 rounded-xl bg-primary-container text-secondary-fixed flex items-center justify-center shrink-0 shadow-sm">
+<span className="material-symbols-outlined text-[32px]">church</span>
+</div>
+<div className="flex flex-col min-w-0">
+<div className="flex flex-wrap items-center gap-space-xs mb-1">
+<span className="font-headline-md text-headline-md text-primary truncate">Aaron A. Family</span>
+<span className="bg-surface-container-high text-primary font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold">
+              ID: CTKC001
+            </span>
+<span className="inline-flex items-center gap-1 bg-secondary-fixed/50 text-on-secondary-fixed font-label-sm text-label-sm px-2.5 py-0.5 rounded-full font-semibold">
+<span className="material-symbols-outlined text-[14px] text-secondary">verified_user</span>
+              System Verified Family (St. Jude Ward)
+            </span>
+</div>
+<p className="font-body-md text-body-md text-on-surface-variant flex items-center gap-1.5">
+<span className="material-symbols-outlined text-[16px] text-on-surface-variant shrink-0">pin_drop</span>
+<span className="truncate">No. 34/1, Aasir Illam, 10th Main Road, Mathikere, Bangalore - 560054</span>
+</p>
+<div className="flex items-center gap-space-md mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span className="flex items-center gap-1"><span className="material-symbols-outlined text-[15px]">call</span> +91 98450 12890</span>
+<span className="flex items-center gap-1"><span className="material-symbols-outlined text-[15px]">badge</span> Head: Aaron A. (Age 48)</span>
+<span className="flex items-center gap-1 text-secondary font-medium"><span className="material-symbols-outlined text-[15px]">savings</span> Pledged Monthly: ₹500</span>
+</div>
+</div>
+</div>
+
+<div className="flex items-center gap-space-sm shrink-0 self-start lg:self-center">
+<button className="flex items-center gap-1.5 px-space-md py-2 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg font-label-md text-label-md transition-all shadow-sm" type="button">
+<span className="material-symbols-outlined text-[18px]">cached</span>
+<span>Switch Family</span>
+</button>
+<button className="flex items-center gap-1.5 px-space-md py-2 bg-secondary-container hover:bg-secondary-fixed-dim text-on-secondary-container rounded-lg font-label-md text-label-md transition-all shadow-sm" type="button">
+<span className="material-symbols-outlined text-[18px]">qr_code_scanner</span>
+<span>Scan Another QR</span>
+</button>
+</div>
+</div>
+</section>
+
+<div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+
+<div className="lg:col-span-8 flex flex-col gap-space-md">
+
+<div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+
+<div className="flex flex-col sm:flex-row sm:items-center justify-between pb-space-sm gap-2">
+<div>
+<h2 className="font-headline-sm text-headline-sm text-primary">Stewardship Ledger Items</h2>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Allocate contributions across active parish maintenance and charitable heads.</p>
+</div>
+<span className="self-start sm:self-center bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm px-2.5 py-1 rounded-md flex items-center gap-1">
+<span className="material-symbols-outlined text-[14px] text-secondary">info</span>
+            Items at ₹0 excluded from receipt
+          </span>
+</div>
+
+<div className="flex flex-col gap-space-sm" id="ledger-container">
+
+<div className="bg-surface-container-low/70 hover:bg-surface-container-low rounded-xl p-space-md transition-colors flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div className="flex items-start gap-space-md">
+<div className="w-10 h-10 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0">
+<span className="material-symbols-outlined text-[20px]">calendar_month</span>
+</div>
+<div className="flex flex-col">
+<div className="flex items-center gap-space-xs">
+<span className="font-title-md text-title-md text-primary">Monthly Subscription</span>
+<span className="bg-secondary-fixed/60 text-on-secondary-fixed font-label-sm text-label-sm px-1.5 py-0.5 rounded font-semibold">Pledged ₹500</span>
+</div>
+<span className="font-body-sm text-body-sm text-on-surface-variant">General parish dues &amp; household operational tithing</span>
+</div>
+</div>
+
+<div className="flex items-center gap-space-sm shrink-0">
+<div className="flex items-center gap-1">
+<button className="px-2 py-1 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm rounded shadow-sm" type="button">+100</button>
+<button className="px-2 py-1 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm rounded shadow-sm" type="button">+500</button>
+</div>
+<div className="relative flex items-center w-36">
+<span className="absolute left-3 font-title-md text-title-md text-on-surface-variant">₹</span>
+<input className="ledger-input w-full pl-7 pr-3 py-2 bg-surface-container-lowest rounded-lg font-title-md text-title-md text-primary text-right focus:outline-none focus:ring-2 focus:ring-primary-container shadow-sm" id="monthly-input" min={0} type="number" value="500"/>
+</div>
+</div>
+</div>
+
+<div className="bg-surface-container-low/70 hover:bg-surface-container-low rounded-xl p-space-md transition-colors flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div className="flex items-start gap-space-md">
+<div className="w-10 h-10 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0">
+<span className="material-symbols-outlined text-[20px]">domain</span>
+</div>
+<div className="flex flex-col">
+<span className="font-title-md text-title-md text-primary">Building &amp; Renovation Fund</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Community hall expansion &amp; sanctuary roof upkeep</span>
+</div>
+</div>
+<div className="flex items-center gap-space-sm shrink-0">
+<div className="flex items-center gap-1">
+<button className="px-2 py-1 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm rounded shadow-sm" type="button">+500</button>
+<button className="px-2 py-1 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm rounded shadow-sm" type="button">+1k</button>
+</div>
+<div className="relative flex items-center w-36">
+<span className="absolute left-3 font-title-md text-title-md text-on-surface-variant">₹</span>
+<input className="ledger-input w-full pl-7 pr-3 py-2 bg-surface-container-lowest rounded-lg font-title-md text-title-md text-primary text-right focus:outline-none focus:ring-2 focus:ring-primary-container shadow-sm" id="building-input" min={0} type="number" value="1000"/>
+</div>
+</div>
+</div>
+
+<div className="bg-surface-container-low/70 hover:bg-surface-container-low rounded-xl p-space-md transition-colors flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div className="flex items-start gap-space-md">
+<div className="w-10 h-10 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0">
+<span className="material-symbols-outlined text-[20px]">celebration</span>
+</div>
+<div className="flex flex-col">
+<span className="font-title-md text-title-md text-primary">Thanks Offering</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Gratitude, wedding anniversaries &amp; birthday thanksgiving prayers</span>
+</div>
+</div>
+<div className="flex items-center gap-space-sm shrink-0">
+<div className="flex items-center gap-1">
+<button className="px-2 py-1 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm rounded shadow-sm" type="button">+250</button>
+</div>
+<div className="relative flex items-center w-36">
+<span className="absolute left-3 font-title-md text-title-md text-on-surface-variant">₹</span>
+<input className="ledger-input w-full pl-7 pr-3 py-2 bg-surface-container-lowest rounded-lg font-title-md text-title-md text-primary text-right focus:outline-none focus:ring-2 focus:ring-primary-container shadow-sm" id="thanks-input" min={0} type="number" value="250"/>
+</div>
+</div>
+</div>
+
+<div className="bg-surface-container-low/70 hover:bg-surface-container-low rounded-xl p-space-md transition-colors flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div className="flex items-start gap-space-md">
+<div className="w-10 h-10 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0">
+<span className="material-symbols-outlined text-[20px]">volunteer_activism</span>
+</div>
+<div className="flex flex-col">
+<span className="font-title-md text-title-md text-primary">Poor Fund (St. Vincent de Paul)</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Weekly food grain kits and medical aid for underprivileged</span>
+</div>
+</div>
+<div className="flex items-center gap-space-sm shrink-0">
+<div className="flex items-center gap-1">
+<button className="px-2 py-1 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm rounded shadow-sm" type="button">+200</button>
+</div>
+<div className="relative flex items-center w-36">
+<span className="absolute left-3 font-title-md text-title-md text-on-surface-variant">₹</span>
+<input className="ledger-input w-full pl-7 pr-3 py-2 bg-surface-container-lowest rounded-lg font-title-md text-title-md text-primary text-right focus:outline-none focus:ring-2 focus:ring-primary-container shadow-sm" id="poor-input" min={0} type="number" value="200"/>
+</div>
+</div>
+</div>
+
+<div className="bg-surface-container-low/70 hover:bg-surface-container-low rounded-xl p-space-md transition-colors flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div className="flex items-start gap-space-md">
+<div className="w-10 h-10 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0">
+<span className="material-symbols-outlined text-[20px]">health_and_safety</span>
+</div>
+<div className="flex flex-col">
+<span className="font-title-md text-title-md text-primary">Death Relief Mutual Aid Fund</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Diocesan parish solidarity insurance pool</span>
+</div>
+</div>
+<div className="flex items-center gap-space-sm shrink-0">
+<div className="flex items-center gap-1">
+<button className="px-2 py-1 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm rounded shadow-sm" type="button">+100</button>
+</div>
+<div className="relative flex items-center w-36">
+<span className="absolute left-3 font-title-md text-title-md text-on-surface-variant">₹</span>
+<input className="ledger-input w-full pl-7 pr-3 py-2 bg-surface-container-lowest rounded-lg font-title-md text-title-md text-primary text-right focus:outline-none focus:ring-2 focus:ring-primary-container shadow-sm" id="relief-input" min={0} type="number" value="100"/>
+</div>
+</div>
+</div>
+
+<div className="bg-surface-container-low/70 hover:bg-surface-container-low rounded-xl p-space-md transition-colors flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div className="flex items-start gap-space-md">
+<div className="w-10 h-10 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0">
+<span className="material-symbols-outlined text-[20px]">gavel</span>
+</div>
+<div className="flex flex-col">
+<div className="flex items-center gap-space-xs">
+<span className="font-title-md text-title-md text-primary">Harvest Festival Auction Due</span>
+<span className="bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm px-1.5 py-0.5 rounded font-normal">Optional</span>
+</div>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Annual parish festival auction cleared bids</span>
+</div>
+</div>
+<div className="flex items-center gap-space-sm shrink-0">
+<div className="relative flex items-center w-36">
+<span className="absolute left-3 font-title-md text-title-md text-on-surface-variant">₹</span>
+<input className="ledger-input w-full pl-7 pr-3 py-2 bg-surface-container-lowest rounded-lg font-title-md text-title-md text-primary text-right focus:outline-none focus:ring-2 focus:ring-primary-container shadow-sm" id="auction-input" min={0} type="number" value="0"/>
+</div>
+</div>
+</div>
+
+<div className="bg-surface-container-low/70 hover:bg-surface-container-low rounded-xl p-space-md transition-colors flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div className="flex items-start gap-space-md">
+<div className="w-10 h-10 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0">
+<span className="material-symbols-outlined text-[20px]">auto_awesome</span>
+</div>
+<div className="flex flex-col">
+<span className="font-title-md text-title-md text-primary">Special Offerings / Feast Intentions</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Mass intentions, altar flowers, or sanctuary candle sponsor</span>
+</div>
+</div>
+<div className="flex items-center gap-space-sm shrink-0">
+<div className="relative flex items-center w-36">
+<span className="absolute left-3 font-title-md text-title-md text-on-surface-variant">₹</span>
+<input className="ledger-input w-full pl-7 pr-3 py-2 bg-surface-container-lowest rounded-lg font-title-md text-title-md text-primary text-right focus:outline-none focus:ring-2 focus:ring-primary-container shadow-sm" id="intentions-input" min={0} type="number" value="0"/>
+</div>
+</div>
+</div>
+</div>
+
+<div className="pt-space-sm flex items-center justify-between">
+<button className="flex items-center gap-1.5 text-on-surface-variant hover:text-error font-label-md text-label-md transition-colors" type="button">
+<span className="material-symbols-outlined text-[16px]">restart_alt</span>
+<span>Reset All to ₹0</span>
+</button>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Audited under Diocesan Finance Canon #1284</span>
+</div>
+</div>
+
+<div className="bg-surface-container-low rounded-xl p-space-md flex items-center justify-between gap-space-md">
+<div className="flex items-center gap-space-md">
+<img alt="Legacy Screen Comparison" className="w-20 h-12 rounded object-cover shadow-sm shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrRtW9oMGQPJpZS-M-cf8iDChCj6ZDSjYhGjvol2aI4civoTUUn7kUp7qJ0Q5kbscVqU4vS5zlrPjhQkVxAxT77snyEKL4eNnh3v3tPHbVoi4KuDWi0_YouGHlSCRcY5YzL4ruQYscuHgix0eu8nPCfcnzOU9KEErgtv091iK4FBV2UIqr0lsVvnj_zNZnBv7GvTqwvziHIqPUjGO6_Zj9Okn59ehwrDhQL_4MX6xal_k17Px5xEr7ldMy-U2Dkzod19I"/>
+<div className="flex flex-col">
+<span className="font-label-md text-label-md text-primary font-semibold">Parish Office UX Modernization Active</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Sanctuary Grace theme replaces high-density black blocks with clean accessible typography and auto-receipting.</span>
+</div>
+</div>
+<span className="material-symbols-outlined text-secondary text-[24px]">verified</span>
+</div>
+</div>
+
+<div className="lg:col-span-4 flex flex-col gap-space-lg sticky top-20">
+
+<div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-md flex flex-col gap-space-lg relative overflow-hidden">
+
+<div className="absolute top-0 right-0 w-32 h-32 bg-primary-container/5 rounded-bl-full pointer-events-none"></div>
+<div>
+<span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block mb-1">Total Stewardship Collection</span>
+<div className="flex items-baseline gap-1">
+<span className="font-headline-lg text-headline-lg text-secondary font-bold">₹</span>
+<span className="font-headline-xl text-headline-xl text-primary font-bold tracking-tight" id="grand-total">2,050</span>
+<span className="font-label-sm text-label-sm text-on-surface-variant ml-1 font-semibold">INR</span>
+</div>
+</div>
+<div className="h-px bg-surface-container-highest w-full"></div>
+
+<div className="flex flex-col gap-2">
+<span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Breakdown Preview</span>
+<div className="flex items-center justify-between text-body-sm font-body-sm">
+<span className="text-on-surface-variant">Monthly Tithe</span>
+<span className="text-on-surface font-semibold" id="preview-monthly">₹500</span>
+</div>
+<div className="flex items-center justify-between text-body-sm font-body-sm">
+<span className="text-on-surface-variant">Building Fund</span>
+<span className="text-on-surface font-semibold" id="preview-building">₹1,000</span>
+</div>
+<div className="flex items-center justify-between text-body-sm font-body-sm">
+<span className="text-on-surface-variant">Thanks Offering</span>
+<span className="text-on-surface font-semibold" id="preview-thanks">₹250</span>
+</div>
+<div className="flex items-center justify-between text-body-sm font-body-sm">
+<span className="text-on-surface-variant">St. Vincent de Paul</span>
+<span className="text-on-surface font-semibold" id="preview-poor">₹200</span>
+</div>
+<div className="flex items-center justify-between text-body-sm font-body-sm">
+<span className="text-on-surface-variant">Death Relief Aid</span>
+<span className="text-on-surface font-semibold" id="preview-relief">₹100</span>
+</div>
+</div>
+<div className="h-px bg-surface-container-highest w-full"></div>
+
+<div className="flex flex-col gap-space-xs">
+<label className="font-label-md text-label-md text-primary font-semibold">Payment Mode</label>
+<div className="grid grid-cols-2 gap-space-xs" id="payment-methods">
+<button className="payment-btn flex items-center justify-center gap-1.5 py-2.5 px-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm transition-all" type="button">
+<span className="material-symbols-outlined text-[18px]">payments</span>
+<span>Cash</span>
+</button>
+<button className="payment-btn flex items-center justify-center gap-1.5 py-2.5 px-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all" type="button">
+<span className="material-symbols-outlined text-[18px]">qr_code_2</span>
+<span>UPI / QR</span>
+</button>
+<button className="payment-btn flex items-center justify-center gap-1.5 py-2.5 px-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all" type="button">
+<span className="material-symbols-outlined text-[18px]">receipt_long</span>
+<span>Cheque</span>
+</button>
+<button className="payment-btn flex items-center justify-center gap-1.5 py-2.5 px-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all" type="button">
+<span className="material-symbols-outlined text-[18px]">account_balance</span>
+<span>NEFT/Bank</span>
+</button>
+</div>
+</div>
+
+<div className="bg-surface-container-low p-space-md rounded-lg flex flex-col gap-2">
+<div className="flex items-center justify-between">
+<span className="font-label-sm text-label-sm text-on-surface-variant font-medium">Auto-dispatch digital receipt:</span>
+<span className="bg-surface-container-highest text-primary font-label-sm text-label-sm px-1.5 py-0.5 rounded">Enabled</span>
+</div>
+<div className="flex items-center gap-space-md pt-1">
+<label className="flex items-center gap-1.5 cursor-pointer font-body-sm text-body-sm text-on-surface">
+<input defaultChecked={true} className="w-4 h-4 rounded text-primary-container focus:ring-primary-container" type="checkbox"/>
+<span>SMS to Aaron (+91 98450...)</span>
+</label>
+</div>
+<label className="flex items-center gap-1.5 cursor-pointer font-body-sm text-body-sm text-on-surface">
+<input defaultChecked={true} className="w-4 h-4 rounded text-primary-container focus:ring-primary-container" type="checkbox"/>
+<span>Print Sacred Foil Paper Receipt</span>
+</label>
+</div>
+
+<div className="flex flex-col gap-space-xs pt-space-xs">
+<button className="w-full flex items-center justify-center gap-2 py-3 px-space-lg bg-primary-container hover:bg-primary text-on-primary rounded-lg font-label-lg text-label-lg transition-all shadow-md" type="button">
+<span className="material-symbols-outlined text-[20px] text-secondary-fixed">verified</span>
+<span>Review &amp; Issue Receipt</span>
+</button>
+<button className="w-full flex items-center justify-center gap-2 py-2.5 px-space-lg bg-transparent hover:bg-surface-container-low text-primary-container rounded-lg font-label-md text-label-md transition-all" type="button">
+<span className="material-symbols-outlined text-[18px]">bookmark</span>
+<span>Save as Pending Draft</span>
+</button>
+</div>
+
+<div className="flex items-center justify-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span className="material-symbols-outlined text-[14px]">lock</span>
+<span>Encrypted Ecclesiastical Ledger Transaction</span>
+</div>
+</div>
+
+<div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-start gap-space-sm">
+<span className="material-symbols-outlined text-secondary text-[22px] shrink-0 mt-0.5">lightbulb</span>
+<div className="flex flex-col font-body-sm text-body-sm text-on-surface-variant">
+<span className="font-label-md text-label-md text-primary font-semibold">Speed Tip for Sacristans:</span>
+<span>Press <kbd className="px-1.5 py-0.5 bg-surface-container rounded text-primary font-semibold">Tab</kbd> to jump between category fields. Amounts auto-sum in real-time.</span>
+</div>
+</div>
+</div>
+</div>
+
+<div className="fixed inset-0 z-50 bg-primary/60 backdrop-blur-sm hidden items-center justify-center p-4" id="review-modal">
+<div className="bg-surface-container-lowest rounded-2xl w-full max-w-lg p-space-xl shadow-xl flex flex-col gap-space-lg relative animate-in fade-in zoom-in-95 duration-200">
+
+<div className="flex items-center justify-between">
+<div className="flex items-center gap-space-sm">
+<div className="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+<span className="material-symbols-outlined text-[22px]">receipt</span>
+</div>
+<div>
+<h3 className="font-headline-sm text-headline-sm text-primary">Confirm &amp; Issue Receipt</h3>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Parish Stewardship Voucher #CTK-2024-9041</p>
+</div>
+</div>
+<button className="text-on-surface-variant hover:text-primary p-1 rounded-full" type="button">
+<span className="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+
+<div className="bg-surface-container-low p-space-lg rounded-xl flex flex-col gap-space-md">
+<div className="flex justify-between items-center">
+<span className="font-body-sm text-body-sm text-on-surface-variant">Contributor Head</span>
+<span className="font-label-md text-label-md text-primary font-bold">Aaron A. (CTKC001)</span>
+</div>
+<div className="flex justify-between items-center">
+<span className="font-body-sm text-body-sm text-on-surface-variant">Ward Affiliation</span>
+<span className="font-label-md text-label-md text-primary">St. Jude Ward (#04)</span>
+</div>
+<div className="flex justify-between items-center">
+<span className="font-body-sm text-body-sm text-on-surface-variant">Mode of Payment</span>
+<span className="font-label-md text-label-md text-secondary font-bold" id="modal-payment-mode">Cash</span>
+</div>
+<div className="h-px bg-surface-container-highest w-full my-1"></div>
+<div className="flex justify-between items-baseline">
+<span className="font-headline-sm text-headline-sm text-primary">Total Amount Due</span>
+<span className="font-headline-lg text-headline-lg text-primary font-bold" id="modal-total-display">₹2,050</span>
+</div>
+</div>
+
+<div className="flex items-center justify-end gap-space-sm">
+<button className="px-space-lg py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-all" type="button">
+          Make Adjustments
+        </button>
+<button className="px-space-xl py-2.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md transition-all shadow-md flex items-center gap-2" type="button">
+<span className="material-symbols-outlined text-[18px] text-secondary-fixed">print</span>
+<span>Generate Official Receipt</span>
+</button>
+</div>
+</div>
+</div>
+
+
+</div>
+    </div>
+  );
+}

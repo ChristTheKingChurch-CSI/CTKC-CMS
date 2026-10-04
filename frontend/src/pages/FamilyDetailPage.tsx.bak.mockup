@@ -1,0 +1,621 @@
+// @ts-nocheck
+import React from 'react';
+
+export function FamilyDetailPage() {
+  return (
+    <div className="w-full">
+      <div className="flex flex-col w-full">
+
+<div className="flex flex-wrap items-center justify-between gap-space-md mb-space-lg">
+<div className="flex items-center gap-space-xs text-on-surface-variant">
+<a className="font-body-sm text-body-sm hover:text-on-surface transition-colors flex items-center gap-1" href="#">
+<span className="material-symbols-outlined text-[16px]">arrow_back</span>
+<span className="">Church Roll &amp; Registry</span>
+</a>
+<span className="font-body-sm text-body-sm opacity-50">/</span>
+<span className="font-label-sm text-label-sm text-primary uppercase tracking-wider">Ward 3 (St. Anne)</span>
+<span className="font-body-sm text-body-sm opacity-50">/</span>
+<span className="font-label-sm text-label-sm font-bold text-on-surface">Household CTK-FAM-0142</span>
+</div>
+
+<div className="flex items-center gap-space-xs flex-wrap">
+<button className="flex items-center gap-1.5 px-space-sm py-2 bg-secondary-container hover:bg-secondary-fixed-dim text-on-secondary-container rounded-lg font-label-md text-label-md shadow-sm transition-all" type="button">
+<span className="material-symbols-outlined text-[18px]">receipt_long</span>
+<span className="">Scan &amp; Issue Receipt</span>
+</button>
+<button className="flex items-center gap-1.5 px-space-sm py-2 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-lg font-label-md text-label-md transition-colors" type="button">
+<span className="material-symbols-outlined text-[18px]">edit_note</span>
+<span className="">Edit Family Details</span>
+</button>
+<button className="flex items-center gap-1.5 px-space-sm py-2 bg-surface-container-lowest hover:bg-surface-container text-on-surface rounded-lg font-label-md text-label-md shadow-sm transition-colors" type="button">
+<span className="material-symbols-outlined text-[18px]">print</span>
+<span className="">Print Certificate</span>
+</button>
+</div>
+</div>
+
+<div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm mb-space-lg relative overflow-hidden">
+<div className="absolute -right-16 -top-16 w-80 h-80 rounded-full bg-secondary-fixed/20 blur-3xl pointer-events-none"></div>
+<div className="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg relative z-10">
+<div className="flex flex-col md:flex-row items-start md:items-center gap-space-lg">
+<div className="relative">
+<img className="w-24 h-24 rounded-xl object-cover shadow-sm bg-surface-container" data-alt="A warm, portrait of a Catholic family gathered together in church formal wear, soft natural light with warm golden tones, dignified and community oriented" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-pg-iQVr89sjQL39tE125H2R39_URlcxeZTyYmcuBBDThjdhUyZwGEryZlUGuuW2DxmzUimzph0pmDnq-C2cLqfgj9w06vVg08J--jsuAftpaikZydjUWF31mXA0Gzdb1SLgUv9paJCs0Mi4tojlSJLroXUB3_uAKC-fKAJKFT5n4xqb40zw9_23xCZby4K2z4GeAwEz_rMeL5fSreHtWyll-2NK59-niEOxg_08_41Wp6tpJDxXu8Q" />
+<div className="absolute -bottom-2 -right-2 w-7 h-7 bg-primary-container text-on-primary rounded-full flex items-center justify-center shadow-md" title="Diocese Church Registry Registered">
+<span className="material-symbols-outlined text-[15px]">church</span>
+</div>
+</div>
+<div className="flex flex-col gap-1.5">
+<div className="flex flex-wrap items-center gap-space-sm">
+<h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">D'Souza Family</h1>
+
+<button className="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors group" type="button">
+<span className="material-symbols-outlined text-[14px] text-on-surface-variant group-hover:text-primary">pin</span>
+<span className="font-mono font-semibold">CTK-FAM-0142</span>
+<span className="material-symbols-outlined text-[13px] text-on-surface-variant">content_copy</span>
+</button>
+
+<span className="inline-flex items-center gap-1 px-space-sm py-0.5 rounded-full bg-secondary-container/30 text-on-secondary-container font-label-sm text-label-sm">
+<span className="w-2 h-2 rounded-full bg-secondary"></span>
+<span className="">Pending Pastoral Verification</span>
+</span>
+</div>
+<div className="flex flex-wrap items-center gap-y-1 gap-x-space-md text-on-surface-variant font-body-sm text-body-sm">
+<div className="flex items-center gap-1">
+<span className="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+<span className="text-on-surface font-medium">Ward 3 — St. Anne</span>
+</div>
+<span className="text-outline-variant">•</span>
+<div className="flex items-center gap-1">
+<span className="material-symbols-outlined text-[16px] text-primary">person</span>
+<span className="">Head: <strong className="text-on-surface">Anthony D'Souza</strong></span>
+</div>
+<span className="text-outline-variant">•</span>
+<div className="flex items-center gap-1">
+<span className="material-symbols-outlined text-[16px] text-primary">volunteer_activism</span>
+<span className="">Tithe: <strong className="text-on-surface">$50.00 / mo</strong> <span className="text-on-surface-variant">(Paid thru Oct 2024)</span></span>
+</div>
+</div>
+</div>
+</div>
+
+<div className="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-xs max-w-xs w-full">
+<div className="flex items-center justify-between">
+<span className="font-label-md text-label-md text-on-surface">Pastoral Approval</span>
+<label className="relative inline-flex items-center cursor-pointer">
+<input defaultChecked={true} className="sr-only peer" id="approvalToggle" type="checkbox" />
+<div className="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Active requirement rule: 1 verified canon document attached.</p>
+</div>
+</div>
+</div>
+
+<div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm mb-space-lg border-l-4 border-secondary-container" id="approvalCardContainer">
+<div className="flex flex-col lg:flex-row gap-space-lg items-start justify-between">
+<div className="flex flex-col gap-space-sm max-w-2xl">
+<div className="flex items-center gap-space-xs text-secondary">
+<span className="material-symbols-outlined text-[24px]">verified_user</span>
+<h2 className="font-headline-sm text-headline-sm text-on-surface">Approval Requirement &amp; Verification Rule</h2>
+</div>
+<p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+          In accordance with Rev. Church Statues, toggling this household to <strong className="text-on-surface">"Approved"</strong> requires attaching a verified supporting document (e.g. <em>Church Transfer Certificate, Marriage Extract, or Priest Recommendation</em>). You cannot finalize or commit an Approved state without an active, verified document.
+        </p>
+
+<div className="flex items-center gap-space-md p-space-sm bg-surface-container-low rounded-lg mt-space-xs">
+<div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span className="material-symbols-outlined text-[22px]">description</span>
+</div>
+<div className="flex flex-col min-w-0 flex-1">
+<div className="flex items-center gap-2">
+<span className="font-title-md text-title-md text-on-surface truncate">Transfer_Certificate_St_Marys.pdf</span>
+<span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label-sm text-label-sm">
+<span className="material-symbols-outlined text-[14px] text-secondary">check_circle</span>
+<span className="">Verified by Fr. David</span>
+</span>
+</div>
+<span className="font-body-sm text-body-sm text-on-surface-variant">1.8 MB • Uploaded Oct 12, 2024</span>
+</div>
+<button className="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors" title="Preview document" type="button">
+<span className="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</div>
+</div>
+
+<div className="flex flex-col gap-space-sm w-full lg:w-96 bg-surface-container-low p-space-md rounded-xl">
+<span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Pastoral Action</span>
+<button className="w-full flex items-center justify-center gap-2 px-space-md py-2.5 bg-primary-container hover:bg-primary text-on-primary rounded-lg font-label-lg text-label-lg shadow-sm transition-all" type="button">
+<span className="material-symbols-outlined text-[18px]">verified</span>
+<span className="">Confirm Pastoral Approval</span>
+</button>
+<div className="flex items-center justify-center gap-1.5 text-on-surface-variant font-body-sm text-body-sm">
+<span className="material-symbols-outlined text-[14px]">lock</span>
+<span className="">Locks ward entry &amp; generates permanent ID</span>
+</div>
+</div>
+</div>
+</div>
+
+<div className="flex flex-col w-full bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden mb-space-lg">
+
+<div className="flex items-center gap-space-sm px-space-lg pt-space-md bg-surface-container-low overflow-x-auto">
+<button className="tab-button flex items-center gap-2 px-space-md py-3 rounded-t-lg font-title-md text-title-md transition-all bg-surface-container-lowest text-primary shadow-[0_-2px_4px_rgba(0,0,0,0.02)]" id="tabBtn-1" type="button">
+<span className="material-symbols-outlined text-[20px]">groups</span>
+<span className="">Family Members (4)</span>
+</button>
+<button className="tab-button flex items-center gap-2 px-space-md py-3 rounded-t-lg font-title-md text-title-md text-on-surface-variant hover:text-on-surface transition-all" id="tabBtn-2" type="button">
+<span className="material-symbols-outlined text-[20px]">payments</span>
+<span className="">Monthly Contributions &amp; Receipts</span>
+</button>
+<button className="tab-button flex items-center gap-2 px-space-md py-3 rounded-t-lg font-title-md text-title-md text-on-surface-variant hover:text-on-surface transition-all" id="tabBtn-3" type="button">
+<span className="material-symbols-outlined text-[20px]">folder_shared</span>
+<span className="">Church Document Repository (5)</span>
+</button>
+</div>
+
+<div className="p-space-lg flex flex-col gap-space-lg" id="tabContent-1">
+<div className="flex flex-wrap items-center justify-between gap-space-md">
+<div>
+<h3 className="font-headline-sm text-headline-sm text-on-surface">Registered Household Roll</h3>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Census record verified against St. Jude Rev. archives</p>
+</div>
+<button className="flex items-center gap-1.5 px-space-sm py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-lg font-label-md text-label-md transition-colors" type="button">
+<span className="material-symbols-outlined text-[16px]">person_add</span>
+<span className="">Add Member to Household</span>
+</button>
+</div>
+
+<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md">
+
+<div className="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between hover:shadow-md transition-shadow">
+<div className="flex flex-col gap-space-sm">
+<div className="flex items-center justify-between">
+<span className="px-space-xs py-0.5 rounded bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold uppercase">Head of House</span>
+<span className="material-symbols-outlined text-secondary text-[20px]" title="Sacraments Recorded">verified</span>
+</div>
+<div className="flex items-center gap-space-sm pt-space-xs">
+<div className="w-12 h-12 rounded-xl bg-surface-container-high flex flex-col items-center justify-center text-primary shadow-sm ring-2 ring-surface-container-lowest"><span className="font-label-md text-label-md font-bold tracking-wider">AD</span></div>
+<div className="flex flex-col min-w-0">
+<span className="font-headline-sm text-headline-sm text-on-surface truncate">Anthony D'Souza</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">54 yrs • Male</span>
+</div>
+</div>
+<div className="flex flex-col gap-1.5 pt-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">Baptism</span>
+<span className="font-medium text-on-surface">May 14, 1970</span>
+</div>
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">First Communion</span>
+<span className="font-medium text-on-surface">Apr 22, 1978</span>
+</div>
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">Confirmation</span>
+<span className="font-medium text-on-surface">Yes (1984)</span>
+</div>
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">Holy Matrimony</span>
+<span className="font-medium text-on-surface">Jan 18, 1998</span>
+</div>
+</div>
+</div>
+<div className="pt-space-md flex items-center justify-between">
+<span className="font-label-sm text-label-sm text-on-surface-variant">ID: MEM-0142-01</span>
+<button className="text-on-surface-variant hover:text-primary transition-colors p-1" title="Edit Member" type="button">
+<span className="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+
+<div className="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between hover:shadow-md transition-shadow">
+<div className="flex flex-col gap-space-sm">
+<div className="flex items-center justify-between">
+<span className="px-space-xs py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold uppercase">Spouse</span>
+<span className="material-symbols-outlined text-secondary text-[20px]" title="Sacraments Recorded">verified</span>
+</div>
+<div className="flex items-center gap-space-sm pt-space-xs">
+<div className="w-12 h-12 rounded-xl bg-surface-container-high flex flex-col items-center justify-center text-primary shadow-sm ring-2 ring-surface-container-lowest"><span className="font-label-md text-label-md font-bold tracking-wider">MD</span></div>
+<div className="flex flex-col min-w-0">
+<span className="font-headline-sm text-headline-sm text-on-surface truncate">Maria D'Souza</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">50 yrs • Female</span>
+</div>
+</div>
+<div className="flex flex-col gap-1.5 pt-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">Baptism</span>
+<span className="font-medium text-on-surface">Aug 09, 1974</span>
+</div>
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">First Communion</span>
+<span className="font-medium text-on-surface">May 02, 1982</span>
+</div>
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">Confirmation</span>
+<span className="font-medium text-on-surface">Yes (1988)</span>
+</div>
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">Holy Matrimony</span>
+<span className="font-medium text-on-surface">Jan 18, 1998</span>
+</div>
+</div>
+</div>
+<div className="pt-space-md flex items-center justify-between">
+<span className="font-label-sm text-label-sm text-on-surface-variant">ID: MEM-0142-02</span>
+<button className="text-on-surface-variant hover:text-primary transition-colors p-1" title="Edit Member" type="button">
+<span className="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+
+<div className="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between hover:shadow-md transition-shadow">
+<div className="flex flex-col gap-space-sm">
+<div className="flex items-center justify-between">
+<span className="px-space-xs py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold uppercase">Son / Youth</span>
+<span className="material-symbols-outlined text-on-surface-variant text-[20px]" title="Baptized &amp; Confirmed">how_to_reg</span>
+</div>
+<div className="flex items-center gap-space-sm pt-space-xs">
+<div className="w-12 h-12 rounded-xl bg-surface-container-high flex flex-col items-center justify-center text-primary shadow-sm ring-2 ring-surface-container-lowest"><span className="font-label-md text-label-md font-bold tracking-wider">JD</span></div>
+<div className="flex flex-col min-w-0">
+<span className="font-headline-sm text-headline-sm text-on-surface truncate">Jason D'Souza</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">22 yrs • Male</span>
+</div>
+</div>
+<div className="flex flex-col gap-1.5 pt-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">Baptism</span>
+<span className="font-medium text-on-surface">Nov 12, 2002</span>
+</div>
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">First Communion</span>
+<span className="font-medium text-on-surface">Dec 08, 2010</span>
+</div>
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">Confirmation</span>
+<span className="font-medium text-on-surface">Yes (2018)</span>
+</div>
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">Holy Matrimony</span>
+<span className="text-on-surface-variant italic">Unmarried</span>
+</div>
+</div>
+</div>
+<div className="pt-space-md flex items-center justify-between">
+<span className="font-label-sm text-label-sm text-on-surface-variant">ID: MEM-0142-03</span>
+<button className="text-on-surface-variant hover:text-primary transition-colors p-1" title="Edit Member" type="button">
+<span className="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+
+<div className="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between opacity-80 hover:opacity-100 transition-opacity">
+<div className="flex flex-col gap-space-sm">
+<div className="flex items-center justify-between">
+<span className="px-space-xs py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold uppercase">Deceased (2021)</span>
+<span className="material-symbols-outlined text-outline text-[18px]">hourglass_empty</span>
+</div>
+<div className="flex items-center gap-space-sm pt-space-xs">
+<div className="w-12 h-12 rounded-xl bg-surface-container-high flex flex-col items-center justify-center text-on-surface-variant shadow-sm ring-2 ring-surface-container-lowest"><span className="font-label-md text-label-md font-bold tracking-wider text-outline">JD</span></div>
+<div className="flex flex-col min-w-0">
+<span className="font-headline-sm text-headline-sm text-on-surface truncate">Late Joseph D'Souza</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Father • Expired 2021</span>
+</div>
+</div>
+<div className="flex flex-col gap-1.5 pt-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">Baptism</span>
+<span className="inline-flex items-center px-1.5 py-0.2 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Historical record - Date Unknown</span>
+</div>
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">Confirmation</span>
+<span className="inline-flex items-center px-1.5 py-0.2 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Historical record - Date Unknown</span>
+</div>
+<div className="flex items-center justify-between py-1 bg-surface-container-lowest/60 px-2 rounded">
+<span className="">Burial / Rest</span>
+<span className="font-medium text-on-surface">St. Jude Cemetery Plot 44</span>
+</div>
+</div>
+</div>
+<div className="pt-space-md flex items-center justify-between">
+<span className="font-label-sm text-label-sm text-on-surface-variant">Memorial Register</span>
+<button className="text-on-surface-variant hover:text-primary transition-colors p-1" title="View Memorial File" type="button">
+<span className="material-symbols-outlined text-[18px]">folder_open</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+
+<div className="p-space-lg hidden flex-col gap-space-lg" id="tabContent-2">
+<div className="flex flex-wrap items-center justify-between gap-space-md">
+<div>
+<h3 className="font-headline-sm text-headline-sm text-on-surface">2024 Stewardship Contributions</h3>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Monthly church family maintenance tithe ($50.00 / month)</p>
+</div>
+<div className="flex items-center gap-space-xs">
+<button className="flex items-center gap-1.5 px-space-sm py-1.5 bg-primary-container text-on-primary rounded-lg font-label-md text-label-md hover:bg-primary transition-colors" type="button">
+<span className="material-symbols-outlined text-[16px]">add_circle</span>
+<span className="">Generate New Receipt for this Family</span>
+</button>
+</div>
+</div>
+
+<div className="bg-surface-container-low rounded-xl p-space-md flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div className="flex items-center gap-space-md">
+<div className="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-headline-sm">
+            10/12
+          </div>
+<div className="flex flex-col">
+<span className="font-title-md text-title-md text-on-surface">Fiscal Year 2024 Up to Date</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Total contributed: $500.00 of $600.00 pledge</span>
+</div>
+</div>
+
+<div className="flex items-center gap-space-md">
+<svg className="w-48 h-10 text-secondary" fill="none" viewBox="0 0 200 40">
+<path d="M5 35 L25 30 L45 25 L65 25 L85 20 L105 18 L125 15 L145 10 L165 10 L185 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<circle cx="185" cy="8" fill="currentColor" r="4"></circle>
+</svg>
+<div className="text-right">
+<span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Next Due</span>
+<p className="font-title-md text-title-md text-on-surface font-semibold">Nov 01, 2024</p>
+</div>
+</div>
+</div>
+
+<div className="overflow-x-auto">
+<table className="w-full text-left">
+<thead>
+<tr className="text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider bg-surface-container-low">
+<th className="px-space-md py-3 rounded-l-lg">Receipt #</th>
+<th className="px-space-md py-3">Month / Period</th>
+<th className="px-space-md py-3">Payment Date</th>
+<th className="px-space-md py-3">Method</th>
+<th className="px-space-md py-3">Amount</th>
+<th className="px-space-md py-3">Collector</th>
+<th className="px-space-md py-3 text-right rounded-r-lg">Actions</th>
+</tr>
+</thead>
+<tbody className="divide-y divide-transparent font-body-sm text-body-sm">
+<tr className="hover:bg-surface-container-low transition-colors">
+<td className="px-space-md py-3 font-mono font-medium text-primary">RCPT-2024-1048</td>
+<td className="px-space-md py-3 font-medium text-on-surface">October 2024</td>
+<td className="px-space-md py-3 text-on-surface-variant">Oct 06, 2024</td>
+<td className="px-space-md py-3">
+<span className="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">UPI / QR</span>
+</td>
+<td className="px-space-md py-3 font-semibold text-on-surface">$50.00</td>
+<td className="px-space-md py-3 text-on-surface-variant">Sarah (Office)</td>
+<td className="px-space-md py-3 text-right">
+<button className="inline-flex items-center gap-1 px-2 py-1 bg-surface-container hover:bg-surface-container-high rounded text-on-surface font-label-sm text-label-sm transition-colors" type="button">
+<span className="material-symbols-outlined text-[14px]">print</span>
+<span className="">Reprint</span>
+</button>
+</td>
+</tr>
+<tr className="hover:bg-surface-container-low transition-colors">
+<td className="px-space-md py-3 font-mono font-medium text-primary">RCPT-2024-0941</td>
+<td className="px-space-md py-3 font-medium text-on-surface">September 2024</td>
+<td className="px-space-md py-3 text-on-surface-variant">Sep 08, 2024</td>
+<td className="px-space-md py-3">
+<span className="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">Cash</span>
+</td>
+<td className="px-space-md py-3 font-semibold text-on-surface">$50.00</td>
+<td className="px-space-md py-3 text-on-surface-variant">Fr. David</td>
+<td className="px-space-md py-3 text-right">
+<button className="inline-flex items-center gap-1 px-2 py-1 bg-surface-container hover:bg-surface-container-high rounded text-on-surface font-label-sm text-label-sm transition-colors" type="button">
+<span className="material-symbols-outlined text-[14px]">print</span>
+<span className="">Reprint</span>
+</button>
+</td>
+</tr>
+<tr className="hover:bg-surface-container-low transition-colors">
+<td className="px-space-md py-3 font-mono font-medium text-primary">RCPT-2024-0822</td>
+<td className="px-space-md py-3 font-medium text-on-surface">August 2024</td>
+<td className="px-space-md py-3 text-on-surface-variant">Aug 04, 2024</td>
+<td className="px-space-md py-3">
+<span className="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">Bank Transfer</span>
+</td>
+<td className="px-space-md py-3 font-semibold text-on-surface">$50.00</td>
+<td className="px-space-md py-3 text-on-surface-variant">Sarah (Office)</td>
+<td className="px-space-md py-3 text-right">
+<button className="inline-flex items-center gap-1 px-2 py-1 bg-surface-container hover:bg-surface-container-high rounded text-on-surface font-label-sm text-label-sm transition-colors" type="button">
+<span className="material-symbols-outlined text-[14px]">print</span>
+<span className="">Reprint</span>
+</button>
+</td>
+</tr>
+<tr className="hover:bg-surface-container-low transition-colors">
+<td className="px-space-md py-3 font-mono font-medium text-primary">RCPT-2024-0711</td>
+<td className="px-space-md py-3 font-medium text-on-surface">July 2024</td>
+<td className="px-space-md py-3 text-on-surface-variant">Jul 07, 2024</td>
+<td className="px-space-md py-3">
+<span className="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">UPI / QR</span>
+</td>
+<td className="px-space-md py-3 font-semibold text-on-surface">$50.00</td>
+<td className="px-space-md py-3 text-on-surface-variant">Sarah (Office)</td>
+<td className="px-space-md py-3 text-right">
+<button className="inline-flex items-center gap-1 px-2 py-1 bg-surface-container hover:bg-surface-container-high rounded text-on-surface font-label-sm text-label-sm transition-colors" type="button">
+<span className="material-symbols-outlined text-[14px]">print</span>
+<span className="">Reprint</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div className="p-space-lg hidden flex-col gap-space-lg" id="tabContent-3">
+<div className="flex flex-wrap items-center justify-between gap-space-md">
+<div>
+<h3 className="font-headline-sm text-headline-sm text-on-surface">Archived &amp; Verified Church Documents</h3>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Liturgical certificates, government identification, and church transfers</p>
+</div>
+<button className="flex items-center gap-1.5 px-space-sm py-1.5 bg-primary-container text-on-primary rounded-lg font-label-md text-label-md hover:bg-primary transition-colors" type="button">
+<span className="material-symbols-outlined text-[16px]">upload_file</span>
+<span className="">Upload Supporting Document</span>
+</button>
+</div>
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
+
+<div className="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between hover:shadow-md transition-shadow">
+<div className="flex items-start gap-space-sm">
+<div className="p-2.5 rounded-lg bg-secondary-container/20 text-secondary">
+<span className="material-symbols-outlined text-[24px]">verified</span>
+</div>
+<div className="flex flex-col min-w-0">
+<span className="font-title-md text-title-md text-on-surface truncate">Church Transfer Certificate</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">St. Mary's Rev. Church</span>
+<span className="font-label-sm text-label-sm text-on-surface-variant mt-1">1.8 MB • PDF</span>
+</div>
+</div>
+<div className="flex items-center justify-between pt-space-md">
+<span className="font-label-sm text-label-sm text-on-surface-variant">By Secretary Sarah</span>
+<button className="flex items-center gap-1 text-primary hover:text-on-tertiary-container font-label-md text-label-md transition-colors" type="button">
+<span className="material-symbols-outlined text-[16px]">download</span>
+<span className="">View</span>
+</button>
+</div>
+</div>
+
+<div className="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between hover:shadow-md transition-shadow">
+<div className="flex items-start gap-space-sm">
+<div className="p-2.5 rounded-lg bg-surface-container text-on-surface">
+<span className="material-symbols-outlined text-[24px]">church</span>
+</div>
+<div className="flex flex-col min-w-0">
+<span className="font-title-md text-title-md text-on-surface truncate">Holy Matrimony Extract</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Anthony &amp; Maria (1998)</span>
+<span className="font-label-sm text-label-sm text-on-surface-variant mt-1">2.4 MB • PDF</span>
+</div>
+</div>
+<div className="flex items-center justify-between pt-space-md">
+<span className="font-label-sm text-label-sm text-on-surface-variant">By Fr. David</span>
+<button className="flex items-center gap-1 text-primary hover:text-on-tertiary-container font-label-md text-label-md transition-colors" type="button">
+<span className="material-symbols-outlined text-[16px]">download</span>
+<span className="">View</span>
+</button>
+</div>
+</div>
+
+<div className="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between hover:shadow-md transition-shadow">
+<div className="flex items-start gap-space-sm">
+<div className="p-2.5 rounded-lg bg-surface-container text-on-surface">
+<span className="material-symbols-outlined text-[24px]">water_drop</span>
+</div>
+<div className="flex flex-col min-w-0">
+<span className="font-title-md text-title-md text-on-surface truncate">Baptism Certificate - Jason</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Diocese Registry Copy</span>
+<span className="font-label-sm text-label-sm text-on-surface-variant mt-1">940 KB • PDF</span>
+</div>
+</div>
+<div className="flex items-center justify-between pt-space-md">
+<span className="font-label-sm text-label-sm text-on-surface-variant">By Secretary Sarah</span>
+<button className="flex items-center gap-1 text-primary hover:text-on-tertiary-container font-label-md text-label-md transition-colors" type="button">
+<span className="material-symbols-outlined text-[16px]">download</span>
+<span className="">View</span>
+</button>
+</div>
+</div>
+
+<div className="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between hover:shadow-md transition-shadow">
+<div className="flex items-start gap-space-sm">
+<div className="p-2.5 rounded-lg bg-surface-container text-on-surface">
+<span className="material-symbols-outlined text-[24px]">badge</span>
+</div>
+<div className="flex flex-col min-w-0">
+<span className="font-title-md text-title-md text-on-surface truncate">Address Proof &amp; ID</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Ward 3 Residence Record</span>
+<span className="font-label-sm text-label-sm text-on-surface-variant mt-1">1.1 MB • JPG</span>
+</div>
+</div>
+<div className="flex items-center justify-between pt-space-md">
+<span className="font-label-sm text-label-sm text-on-surface-variant">By Secretary Sarah</span>
+<button className="flex items-center gap-1 text-primary hover:text-on-tertiary-container font-label-md text-label-md transition-colors" type="button">
+<span className="material-symbols-outlined text-[16px]">download</span>
+<span className="">View</span>
+</button>
+</div>
+</div>
+
+<div className="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between hover:shadow-md transition-shadow">
+<div className="flex items-start gap-space-sm">
+<div className="p-2.5 rounded-lg bg-surface-container text-on-surface">
+<span className="material-symbols-outlined text-[24px]">history_edu</span>
+</div>
+<div className="flex flex-col min-w-0">
+<span className="font-title-md text-title-md text-on-surface truncate">Memorial Burial Record</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Late Joseph D'Souza (2021)</span>
+<span className="font-label-sm text-label-sm text-on-surface-variant mt-1">3.2 MB • PDF</span>
+</div>
+</div>
+<div className="flex items-center justify-between pt-space-md">
+<span className="font-label-sm text-label-sm text-on-surface-variant">By Fr. David</span>
+<button className="flex items-center gap-1 text-primary hover:text-on-tertiary-container font-label-md text-label-md transition-colors" type="button">
+<span className="material-symbols-outlined text-[16px]">download</span>
+<span className="">View</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div className="fixed inset-0 z-50 flex items-center justify-center p-space-md bg-primary-container/60 backdrop-blur-sm hidden" id="approvalModal">
+<div className="bg-surface-container-lowest rounded-2xl max-w-xl w-full p-space-lg shadow-2xl flex flex-col gap-space-lg relative animate-in fade-in zoom-in-95 duration-150">
+
+<div className="flex items-start justify-between">
+<div className="flex items-center gap-space-sm">
+<div className="w-10 h-10 rounded-full bg-secondary-container/30 text-secondary flex items-center justify-center">
+<span className="material-symbols-outlined text-[24px]">verified</span>
+</div>
+<div className="flex flex-col">
+<h3 className="font-headline-sm text-headline-sm text-primary">Pastoral Household Endorsement</h3>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Final step for Church Registry Entry</span>
+</div>
+</div>
+<button className="text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container transition-colors" type="button">
+<span className="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+
+<div className="flex flex-col gap-space-md">
+<p className="font-body-md text-body-md text-on-surface">
+          You are authorizing permanent enrollment for <strong className="text-primary font-semibold">Anthony D'Souza &amp; Family</strong> into Ward 3 (St. Anne).
+        </p>
+<div className="p-space-md bg-surface-container-low rounded-xl flex flex-col gap-space-xs">
+<div className="flex items-center gap-2 text-on-surface font-title-md text-title-md">
+<span className="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
+<span className="">Attached &amp; Verified Canon Document</span>
+</div>
+<div className="flex items-center justify-between text-body-sm text-body-sm text-on-surface-variant pl-6">
+<span className="">Transfer_Certificate_St_Marys.pdf</span>
+<span className="font-mono">1.8 MB</span>
+</div>
+</div>
+<div className="flex flex-col gap-1">
+<label className="font-label-sm text-label-sm text-on-surface font-bold uppercase tracking-wider" htmlFor="endorsementNotes">Priest / Sacristan Endorsement Note</label>
+<textarea className="w-full p-space-sm rounded-lg bg-surface-container-low border-none text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant focus:ring-1 focus:ring-primary focus:bg-surface-container-lowest outline-none transition-all" id="endorsementNotes" placeholder="Add optional reference note (e.g. In-person meeting completed with Fr. David)..." rows={3}></textarea>
+</div>
+<div className="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+<span className="material-symbols-outlined text-[16px] text-secondary">info</span>
+<span className="">Permanent ID will be finalized as <strong>CTK-FAM-0142</strong> in diocese database.</span>
+</div>
+</div>
+
+<div className="flex items-center justify-end gap-space-sm pt-space-xs">
+<button className="px-space-md py-2 text-on-surface font-label-md text-label-md hover:bg-surface-container rounded-lg transition-colors" type="button">
+          Cancel
+        </button>
+<button className="flex items-center gap-1.5 px-space-lg py-2 bg-primary-container hover:bg-primary text-on-primary rounded-lg font-label-md text-label-md shadow transition-colors" type="button">
+<span className="material-symbols-outlined text-[18px]">verified</span>
+<span className="">Commit &amp; Endorse Household</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+
+    </div>
+  );
+}
