@@ -1,12 +1,14 @@
-import { Button, Col, List, Row, Space } from 'antd'
+import { Button, Col, List, Row } from 'antd'
 import { useNavigate, Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
+import dayjs from 'dayjs'
 import { api, formatInr } from '../api'
 import type { Family, Receipt } from '../api'
-import { ApprovalBadge } from '../components/SystemField'
+import { useAuth } from '../auth'
 
 export function DashboardPage() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [families, setFamilies] = useState<Family[]>([])
   const [receipts, setReceipts] = useState<Receipt[]>([])
   const [loading, setLoading] = useState(true)
@@ -16,7 +18,7 @@ export function DashboardPage() {
     Promise.all([api.listFamilies(), api.listReceipts()])
       .then(([f, r]) => {
         setFamilies(f)
-        setReceipts(r.slice(0, 5))
+        setReceipts(r)
       })
       .catch((e) => setError(String(e)))
       .finally(() => setLoading(false))
@@ -25,7 +27,17 @@ export function DashboardPage() {
   const familyCount = families.length
   const memberCount = families.reduce((n, f) => n + f.members.length, 0)
   const pending = families.filter((f) => !f.is_approved).length
-  const totalRevenue = receipts.reduce((s, r) => s + Number(r.total_amount), 0)
+  const thisYearReceipts = receipts.filter((receipt) => dayjs(receipt.receipt_date).year() === dayjs().year())
+  const totalRevenue = thisYearReceipts.reduce((sum, receipt) => sum + Number(receipt.total_amount), 0)
+  const monthTotals = Array.from({ length: 6 }, (_, index) => {
+    const month = dayjs().startOf('month').subtract(5 - index, 'month')
+    const amount = receipts
+      .filter((receipt) => dayjs(receipt.receipt_date).isSame(month, 'month'))
+      .reduce((sum, receipt) => sum + Number(receipt.total_amount), 0)
+    return { label: month.format('MMM'), amount }
+  })
+  const peakMonth = Math.max(...monthTotals.map((month) => month.amount), 1)
+  const displayName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username || 'Church Office'
 
   if (error) {
     return (
@@ -36,57 +48,18 @@ export function DashboardPage() {
   }
 
   return (
-    <div>
-      {/* ── Welcome banner ── */}
-      <div
-        style={{
-          background: '#ffffff',
-          borderRadius: 16,
-          boxShadow: 'var(--shadow-sm)',
-          border: '1px solid var(--clr-surface-high)',
-          padding: '24px 28px',
-          marginBottom: 24,
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 16,
-        }}
-      >
+    <div className="dashboard-page">
+      <header className="dashboard-heading">
         <div>
-          <p style={{ margin: '0 0 2px', fontFamily: 'var(--font-display)', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--clr-on-surface-variant)' }}>
-            Parish Office
-          </p>
-          <h1 className="text-headline-lg" style={{ margin: '0 0 6px', color: 'var(--clr-on-surface)' }}>
-            Welcome back, Parish Office
-          </h1>
-          <p style={{ margin: 0, color: 'var(--clr-on-surface-variant)', fontSize: 14 }}>
-            Family registry, approvals, and monthly contribution receipts overview.
-          </p>
+          <div className="dashboard-kicker"><span className="material-symbols-outlined" aria-hidden="true">grid_view</span> Church Office</div>
+          <h1 className="page-title">Welcome back, {displayName}</h1>
+          <p className="page-subtitle">A current view of the family registry and church contributions.</p>
         </div>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            background: 'var(--clr-surface-low)',
-            padding: '10px 16px',
-            borderRadius: 10,
-          }}
-        >
-          <span className="material-symbols-outlined" style={{ fontSize: 20, color: 'var(--clr-primary)' }}>
-            calendar_today
-          </span>
-          <div>
-            <p style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--clr-on-surface-variant)' }}>
-              Registry Date
-            </p>
-            <p style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 14, fontWeight: 600, color: 'var(--clr-on-surface)' }}>
-              {new Date().toLocaleDateString('en-IN', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}
-            </p>
-          </div>
+        <div className="dashboard-date">
+          <span className="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+          <span>{dayjs().format('ddd, D MMM YYYY')}</span>
         </div>
-      </div>
+      </header>
 
       {/* ── Stat tiles ── */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
@@ -121,7 +94,7 @@ export function DashboardPage() {
             iconBg: 'rgba(197,155,39,0.12)',
             iconColor: 'var(--clr-gold)',
             value: formatInr(totalRevenue),
-            label: 'Recent Collections',
+            label: 'Collections this year',
             delta: null,
           },
         ].map((tile, i) => (
@@ -149,62 +122,61 @@ export function DashboardPage() {
         ))}
       </Row>
 
-      {/* ── Quick actions ── */}
-      <div
-        style={{
-          background: '#ffffff',
-          borderRadius: 12,
-          border: '1px solid var(--clr-surface-high)',
-          padding: '14px 20px',
-          marginBottom: 24,
-          display: 'flex',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 10,
-        }}
-      >
-        <span style={{ display: 'flex', alignItems: 'center', gap: 6, marginRight: 8 }}>
-          <span className="material-symbols-outlined" style={{ fontSize: 18, color: 'var(--clr-primary)' }}>bolt</span>
-          <span className="text-title-md" style={{ color: 'var(--clr-on-surface)' }}>Quick Actions</span>
-        </span>
-        <Space wrap size={8}>
-          <button className="btn-primary" onClick={() => navigate('/families/new')}>
-            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>person_add</span>
-            Register Family
-          </button>
-          <button className="btn-secondary" onClick={() => navigate('/receipts/new')}>
-            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>qr_code_scanner</span>
-            New Receipt
-          </button>
-          <button className="btn-ghost" onClick={() => navigate('/families')}>
-            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>folder_open</span>
-            Browse Families
-          </button>
-        </Space>
-      </div>
+      <section className="dashboard-actions" aria-label="Quick actions">
+        <span className="dashboard-section-title">Quick actions</span>
+        <div className="dashboard-actions-buttons">
+          <Button type="primary" onClick={() => navigate('/families/new')}>
+            <span className="material-symbols-outlined" style={{ fontSize: 17 }}>person_add</span> Register family
+          </Button>
+          <Button className="dashboard-gold-button" onClick={() => navigate('/receipts/new')}>
+            <span className="material-symbols-outlined" style={{ fontSize: 17 }}>qr_code_scanner</span> New receipt
+          </Button>
+          <Button onClick={() => navigate('/families')}>
+            <span className="material-symbols-outlined" style={{ fontSize: 17 }}>groups</span> Browse families
+          </Button>
+        </div>
+      </section>
+
+      <section className="dashboard-trend surface-card" aria-labelledby="dashboard-trend-title">
+        <div className="dashboard-section-heading">
+          <div>
+            <p className="dashboard-section-kicker">Stewardship</p>
+            <h2 id="dashboard-trend-title">Collections over time</h2>
+          </div>
+          <span className="dashboard-period">Last 6 months</span>
+        </div>
+        <div className="dashboard-chart" role="img" aria-label={`Monthly receipt totals for the last six months: ${monthTotals.map((month) => `${month.label} ${formatInr(month.amount)}`).join(', ')}`}>
+          {monthTotals.map((month) => (
+            <div className="dashboard-chart-column" key={month.label}>
+              <span className="dashboard-chart-value">{month.amount ? formatInr(month.amount) : '—'}</span>
+              <div className="dashboard-chart-track">
+                <div
+                  className="dashboard-chart-bar"
+                  style={{ height: `${month.amount ? Math.max(8, (month.amount / peakMonth) * 100) : 3}%` }}
+                />
+              </div>
+              <span className="dashboard-chart-label">{month.label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* ── Recent receipts ── */}
       <div
-        style={{
-          background: '#ffffff',
-          borderRadius: 16,
-          border: '1px solid var(--clr-surface-high)',
-          boxShadow: 'var(--shadow-sm)',
-          padding: '0',
-          overflow: 'hidden',
-          marginBottom: 24,
-        }}
+          className="dashboard-receipts surface-card"
       >
-        <div style={{ padding: '18px 24px 12px', borderBottom: '1px solid var(--clr-surface-container)' }}>
-          <h2 className="text-headline-md" style={{ margin: '0 0 2px' }}>Recent Contribution Receipts</h2>
-          <p style={{ margin: 0, color: 'var(--clr-on-surface-variant)', fontSize: 13 }}>
-            Monthly subscriptions, funds, and offerings
-          </p>
+        <div className="dashboard-section-heading">
+          <div>
+            <p className="dashboard-section-kicker">Ledger</p>
+            <h2 id="recent-receipts-title">Recent contribution receipts</h2>
+            <p className="dashboard-section-description">Latest issued church receipts</p>
+          </div>
+          <Button type="link" onClick={() => navigate('/receipts/new')}>Issue receipt</Button>
         </div>
         <List
           loading={loading}
           itemLayout="horizontal"
-          dataSource={receipts}
+          dataSource={receipts.slice(0, 5)}
           locale={{ emptyText: 'No receipts issued yet — collect the first one from the receipt flow.' }}
           style={{ padding: '4px 8px' }}
           renderItem={(item) => (
@@ -278,7 +250,6 @@ export function DashboardPage() {
                     >
                       {item.receipt_number}
                     </span>
-                    <ApprovalBadge approved />
                   </span>
                 }
                 description={

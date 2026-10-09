@@ -186,6 +186,12 @@ export function FamilyCreatePage() {
   const [approvalDocument, setApprovalDocument] = useState<string | null>(null)
   const [members, setMembers] = useState<MemberDraft[]>([emptyMember(1)])
   const [documents, setDocuments] = useState<FamilyDocumentDraft[]>([])
+  const completeMemberCount = members.filter((member) =>
+    member.name.trim() && member.relationship_id && member.gender &&
+    (member.membership_start_date || member.membership_start_year),
+  ).length
+  const approvalReady = !approved || Boolean(approvalDocument)
+  const formReady = Boolean(address.trim()) && members.length > 0 && completeMemberCount === members.length && approvalReady
 
   useEffect(() => {
     let active = true
@@ -380,6 +386,8 @@ export function FamilyCreatePage() {
       )}
 
       <form onSubmit={submit}>
+        <div className="family-registry-layout">
+          <div className="family-registry-primary">
         <section className="family-form-panel" aria-labelledby="family-details-title">
           <SectionHeading
             id="family-details-title"
@@ -389,7 +397,7 @@ export function FamilyCreatePage() {
             part="Part 1 of 3"
           />
           <div className="family-form-grid">
-            <Field label="Family Postal Address" required className="span-8" hint="Full residential address used for parish records and visits.">
+            <Field label="Family Postal Address" required className="span-8" hint="Full residential address used for church records and visits.">
               <textarea
                 className="family-form-control"
                 value={address}
@@ -429,7 +437,7 @@ export function FamilyCreatePage() {
             id="canonical-records-title"
             icon="verified_user"
             title="Canonical Approval & Documents"
-            subtitle="Approval and supporting records for parish membership"
+            subtitle="Approval and supporting records for church membership"
             part="Part 2 of 3"
             tone="gold"
           />
@@ -471,7 +479,7 @@ export function FamilyCreatePage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, margin: '22px 0 12px' }}>
             <div>
               <div className="family-form-label" style={{ marginBottom: 2 }}>Supporting Family Documents</div>
-              <p className="family-form-hint">Attach canonical records with a document type from the parish list.</p>
+              <p className="family-form-hint">Attach canonical records with a document type from the church list.</p>
             </div>
             <button type="button" className="btn-ghost" onClick={addDocument}>
               <span className="material-symbols-outlined" style={{ fontSize: 16 }}>add</span>
@@ -543,7 +551,7 @@ export function FamilyCreatePage() {
             id="members-title"
             icon="groups"
             title="Family Members"
-            subtitle="Register household members and their parish records"
+            subtitle="Register household members and their church records"
             part="Part 3 of 3"
             tone="azure"
           />
@@ -737,6 +745,55 @@ export function FamilyCreatePage() {
             </button>
           </div>
         </section>
+          </div>
+
+          <aside className="family-readiness-rail" aria-label="Family registration summary">
+            <section className="family-readiness-card">
+              <div className="family-readiness-heading">
+                <span className="material-symbols-outlined" aria-hidden="true">fact_check</span>
+                <div>
+                  <h2>Canonical readiness</h2>
+                  <p>Live registration checks</p>
+                </div>
+              </div>
+
+              <div className="family-readiness-number">
+                <span>{members.length}</span>
+                <div><strong>Family members</strong><small>Maximum 10</small></div>
+              </div>
+
+              <div className="family-readiness-list">
+                <div className="family-readiness-item">
+                  <span className={`material-symbols-outlined ${address.trim() ? 'ready' : ''}`} aria-hidden="true">{address.trim() ? 'check_circle' : 'radio_button_unchecked'}</span>
+                  <span>Household address</span>
+                </div>
+                <div className="family-readiness-item">
+                  <span className={`material-symbols-outlined ${completeMemberCount === members.length && members.length > 0 ? 'ready' : ''}`} aria-hidden="true">{completeMemberCount === members.length && members.length > 0 ? 'check_circle' : 'radio_button_unchecked'}</span>
+                  <span>Member details <small>{completeMemberCount}/{members.length} complete</small></span>
+                </div>
+                <div className="family-readiness-item">
+                  <span className={`material-symbols-outlined ${approvalReady ? 'ready' : ''}`} aria-hidden="true">{approvalReady ? 'check_circle' : 'radio_button_unchecked'}</span>
+                  <span>{approved ? 'Approval document' : 'Approval status'} <small>{approved ? (approvalDocument ? 'Uploaded' : 'Required for approval') : 'Pending approval'}</small></span>
+                </div>
+                <div className="family-readiness-item">
+                  <span className="material-symbols-outlined" aria-hidden="true">description</span>
+                  <span>Supporting documents <small>{documents.filter((document) => document.file_url && document.document_type_id).length} attached</small></span>
+                </div>
+              </div>
+
+              <div className="family-readiness-membership">
+                <span className="system-label">Membership number</span>
+                <strong><span className="material-symbols-outlined" aria-hidden="true">lock</span> Assigned by the server after approval</strong>
+              </div>
+
+              <p className="family-readiness-note">Each member needs a name, relationship, gender, and membership start date or year before the family can be saved.</p>
+              <div className={`family-readiness-status ${formReady ? 'ready' : ''}`}>
+                <span className="material-symbols-outlined" aria-hidden="true">{formReady ? 'task_alt' : 'pending'}</span>
+                {formReady ? 'Ready to save' : 'Complete required details'}
+              </div>
+            </section>
+          </aside>
+        </div>
 
         <footer className="family-form-footer">
           <span className="family-form-hint">Fields marked <span className="family-form-required">*</span> are required.</span>
