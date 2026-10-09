@@ -229,7 +229,7 @@ export function TreasurerPage() {
               { max: 50, message: '50 characters maximum' },
             ]}
           >
-            <Input placeholder="e.g. Parish Treasurer" />
+            <Input placeholder="e.g. Church Treasurer" />
           </Form.Item>
 
           <Form.Item label="Signature" name="signature_url">

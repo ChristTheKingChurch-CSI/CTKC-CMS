@@ -8,7 +8,10 @@ import { FileUpload } from '../components/FileUpload'
 import { SystemField, ApprovalBadge } from '../components/SystemField'
 
 function MemberRow({ member, editable }: { member: Member; editable?: boolean }) {
+  const [photoFailed, setPhotoFailed] = useState(false)
   const relationship = member.relationship_name ?? '—'
+  const photoUrl = api.fileUrl(member.photo_url)
+  const initials = member.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
   return (
     <div
       style={{
@@ -21,13 +24,41 @@ function MemberRow({ member, editable }: { member: Member; editable?: boolean })
         border: '1px solid var(--clr-surface-container)',
       }}
     >
-      <div style={{ gridColumn: '1 / -1', marginBottom: 4 }}>
-        <span style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 13, color: 'var(--clr-on-surface)' }}>
-          {member.name}
-        </span>
-        <span style={{ marginLeft: 8, fontSize: 11, color: 'var(--clr-on-surface-variant)' }}>
-          {relationship} · SL {member.sl_no}
-        </span>
+      <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 11, marginBottom: 4 }}>
+        <div
+          style={{
+            width: 42,
+            height: 42,
+            flex: '0 0 42px',
+            display: 'grid',
+            placeItems: 'center',
+            overflow: 'hidden',
+            borderRadius: 13,
+            background: '#e9eef6',
+            color: '#1e2544',
+            fontFamily: 'var(--font-display)',
+            fontSize: 12,
+            fontWeight: 700,
+          }}
+        >
+          {photoUrl && !photoFailed ? (
+            <img
+              src={photoUrl}
+              alt={`${member.name} portrait`}
+              loading="lazy"
+              onError={() => setPhotoFailed(true)}
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            />
+          ) : initials}
+        </div>
+        <div>
+          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 13, color: 'var(--clr-on-surface)' }}>
+            {member.name}
+          </div>
+          <div style={{ marginTop: 2, fontSize: 11, color: 'var(--clr-on-surface-variant)' }}>
+            {relationship} · SL {member.sl_no}
+          </div>
+        </div>
       </div>
       <div style={{ fontSize: 12, color: 'var(--clr-on-surface-variant)' }}>
         <span style={{ fontWeight: 500, color: 'var(--clr-on-surface)' }}>Gender:</span> {member.gender ?? '—'}
@@ -347,7 +378,7 @@ export function FamilyDetailPage() {
                   <>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                       <span style={{ fontSize: 12, color: 'var(--clr-on-surface-variant)' }}>
-                        Census record verified against parish archives
+                        Census record verified against church archives
                       </span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

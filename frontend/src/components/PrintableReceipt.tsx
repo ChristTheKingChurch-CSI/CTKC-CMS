@@ -1,6 +1,7 @@
 import dayjs from 'dayjs'
 import { api, formatInr } from '../api'
 import type { Receipt } from '../api'
+import { ChurchLogo } from './ChurchLogo'
 
 export async function printReceiptVoucher() {
   const images = Array.from(document.querySelectorAll<HTMLImageElement>('.printable-receipt img'))
@@ -14,9 +15,12 @@ export function PrintableReceipt({ receipt }: { receipt: Receipt }) {
     <>
       <div className="printable-receipt" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 24, textAlign: 'left', color: '#1e293b', marginBottom: 24 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid #0f172a', paddingBottom: 12, marginBottom: 14 }}>
-          <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+            <ChurchLogo className="receipt-logo" />
+            <div>
             <div style={{ fontWeight: 800, fontSize: 16, letterSpacing: '0.04em' }}>CHRIST THE KING CHURCH</div>
-            <div style={{ fontSize: 11, color: '#64748b' }}>Official Stewardship Contribution Voucher</div>
+            <div style={{ fontSize: 11, color: '#64748b' }}>Official Membership Contribution Voucher</div>
+            </div>
           </div>
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontWeight: 700, fontFamily: 'monospace', fontSize: 14 }}>{receipt.receipt_number}</div>

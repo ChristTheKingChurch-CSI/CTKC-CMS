@@ -14,7 +14,7 @@ function StepIndicator({ current }: { current: number }) {
     { n: 4, label: 'Issue Receipt', sub: 'Print & Complete' },
   ]
   return (
-    <nav aria-label="Progress" style={{ maxWidth: 640, margin: '0 auto 24px' }}>
+    <nav className="receipt-flow-progress" aria-label="Progress" style={{ maxWidth: 640, margin: '0 auto 24px' }}>
       <ol style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', listStyle: 'none', padding: 0, margin: 0 }}>
         {steps.map((s, i) => {
           const done = current > s.n
@@ -95,7 +95,7 @@ function IdentifyStep({ onSelect }: { onSelect: (f: Family) => void }) {
   }
 
   return (
-    <div style={{ background: 'var(--clr-surface-card)', borderRadius: 12, border: '1px solid var(--clr-surface-high)', padding: '24px 28px', maxWidth: 640, margin: '0 auto' }}>
+    <div className="receipt-lookup-card">
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
         <span className="material-symbols-outlined" style={{ fontSize: 22, color: 'var(--clr-primary)' }}>search</span>
         <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 14, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--clr-on-surface)' }}>
@@ -154,6 +154,7 @@ function SelectedFamilyBar({ family, onClear }: { family: Family; onClear: () =>
         marginBottom: 20,
         flexWrap: 'wrap',
       }}
+      className="receipt-selected-family"
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0, flex: 1 }}>
         <div
@@ -253,16 +254,16 @@ function LedgerForm({
   }
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.8fr) minmax(0, 1.2fr)', gap: 20, alignItems: 'start' }}>
+    <div className="receipt-ledger-layout">
       {/* Left: Ledger items */}
-      <div style={{ background: 'var(--clr-surface-card)', borderRadius: 12, border: '1px solid var(--clr-surface-high)', padding: '20px 24px' }}>
+      <div className="receipt-panel receipt-ledger-panel">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <div>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 17, fontWeight: 700, color: 'var(--clr-on-surface)', margin: '0 0 4px' }}>
               Stewardship Ledger Heads
             </h2>
             <p style={{ margin: 0, fontSize: 12, color: 'var(--clr-on-surface-variant)' }}>
-              Allocate contribution amounts across active parish accounts.
+              Allocate contribution amounts across active church accounts.
             </p>
           </div>
           <button
@@ -281,6 +282,7 @@ function LedgerForm({
             return (
               <div
                 key={cat.category_id}
+                className={`receipt-ledger-line${amt > 0 ? ' active' : ''}`}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -342,7 +344,7 @@ function LedgerForm({
 
       {/* Right: Treasurer, Date & Summary */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ background: 'var(--clr-surface-card)', borderRadius: 12, border: '1px solid var(--clr-surface-high)', padding: '20px 22px' }}>
+        <div className="receipt-panel receipt-parameters-panel">
           <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700, color: 'var(--clr-on-surface)', margin: '0 0 14px' }}>
             Receipt Parameters
           </h3>
@@ -426,7 +428,7 @@ function LedgerForm({
         </div>
 
         {/* Grand Total & Issue action */}
-        <div style={{ background: 'var(--clr-surface-card)', borderRadius: 12, border: '1px solid var(--clr-surface-high)', padding: '20px 22px' }}>
+        <div className="receipt-panel receipt-total-panel">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 }}>
             <span style={{ fontSize: 12, fontFamily: 'var(--font-display)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--clr-on-surface-variant)' }}>
               Total Collection
@@ -514,20 +516,20 @@ function ReviewModal({
   const grandTotal = items.reduce((sum, item) => sum + item.amount, 0)
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, zIndex: 1000 }}>
-      <div style={{ background: '#fff', borderRadius: 16, maxWidth: 540, width: '100%', overflow: 'hidden', boxShadow: '0 20px 40px rgba(0,0,0,0.25)', border: '1px solid #e2e8f0' }}>
+    <div className="receipt-review-overlay">
+      <div className="receipt-review-modal">
         {/* Header */}
-        <div style={{ background: 'var(--clr-primary)', color: '#fff', padding: '20px 24px', textAlign: 'center' }}>
+        <div className="receipt-review-header">
           <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 18, letterSpacing: '0.04em' }}>
             CHRIST THE KING CHURCH
           </div>
           <div style={{ fontSize: 12, opacity: 0.85, marginTop: 2 }}>
-            Church Roll &amp; Parish Stewardship Voucher
+            Church Roll &amp; Church Stewardship Voucher
           </div>
         </div>
 
         {/* Content */}
-        <div style={{ padding: '24px 28px', color: '#1e293b' }}>
+        <div className="receipt-review-body">
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, paddingBottom: 16, borderBottom: '1px dashed #cbd5e1', fontSize: 13 }}>
             <div>
               <span style={{ fontSize: 11, color: '#64748b', display: 'block', textTransform: 'uppercase', fontWeight: 600 }}>Contributor</span>
@@ -581,7 +583,7 @@ function ReviewModal({
         </div>
 
         {/* Actions */}
-        <div style={{ padding: '16px 24px', background: '#f8fafc', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+        <div className="receipt-review-actions">
           <Button onClick={onClose} disabled={submitting}>
             Cancel
           </Button>
@@ -596,7 +598,7 @@ function ReviewModal({
 
 function ReceiptSuccess({ receipt, onReset }: { receipt: Receipt; onReset: () => void }) {
   return (
-    <div style={{ maxWidth: 600, margin: '0 auto', background: 'var(--clr-surface-card)', borderRadius: 16, border: '1px solid var(--clr-surface-high)', padding: '32px 36px', textAlign: 'center' }}>
+    <div className="receipt-success-card">
       <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(34, 197, 94, 0.15)', color: '#22c55e', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
         <span className="material-symbols-outlined" style={{ fontSize: 32 }}>check_circle</span>
       </div>
@@ -608,7 +610,7 @@ function ReceiptSuccess({ receipt, onReset }: { receipt: Receipt; onReset: () =>
         {receipt.receipt_number}
       </div>
       <p style={{ fontSize: 13, color: 'var(--clr-on-surface-variant)', margin: '0 0 24px' }}>
-        The receipt has been recorded into the canonical parish ledger for {receipt.head_of_family_name || 'the family'}.
+        The receipt has been recorded into the canonical church ledger for {receipt.head_of_family_name || 'the family'}.
       </p>
 
       {/* Printable Receipt Paper */}
@@ -739,7 +741,12 @@ export function ReceiptFlowPage() {
   }
 
   return (
-    <div className="page-shell">
+    <div className="page-shell receipt-flow-page">
+      <header className="receipt-page-heading">
+        <div className="dashboard-kicker"><span className="material-symbols-outlined" aria-hidden="true">volunteer_activism</span> Church Finance</div>
+        <h1 className="page-title">Collect a contribution</h1>
+        <p className="page-subtitle">Identify the family, allocate the contribution, review, and issue a receipt.</p>
+      </header>
       <StepIndicator current={step} />
 
       {step === 1 && (
