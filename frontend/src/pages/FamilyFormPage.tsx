@@ -446,7 +446,7 @@ export function FamilyFormPage() {
         <div className="md:col-span-2">
           <div className="flex items-center justify-between gap-4 mb-3">
             <div>
-              <h2 className="text-title-md text-primary">Parish Documents &amp; Certificates</h2>
+              <h2 className="text-title-md text-primary">Church Documents &amp; Certificates</h2>
               <p className="text-label-sm text-on-surface-variant mt-1">Add, replace, or remove family-level documents.</p>
             </div>
             <button type="button" className="btn-ghost" onClick={addDocument}>

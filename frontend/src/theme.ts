@@ -1,30 +1,30 @@
 import type { ThemeConfig } from 'antd'
 
 /**
- * Sanctuary Grace – light parish admin theme.
+ * Sanctuary Grace – light church admin theme.
  * Primary:   #1e2238 (Deep Sanctuary Navy)
  * Secondary: #c59b27 (Sacred Gold)
  * Tertiary:  #3b82f6 (Liturgical Azure)
  */
 export const ctkcTheme: ThemeConfig = {
   token: {
-    colorPrimary: '#1e2238',
+    colorPrimary: '#161b2e',
     colorInfo: '#3b82f6',
     colorSuccess: '#10b981',
     colorWarning: '#f59e0b',
     colorError: '#ba1a1a',
 
-    colorBgBase: '#f8f9ff',
+    colorBgBase: '#f4f6fa',
     colorBgContainer: '#ffffff',
     colorBgElevated: '#ffffff',
 
-    colorBorder: '#c7c5cd',
-    colorBorderSecondary: '#e5eeff',
+    colorBorder: '#e5e9f2',
+    colorBorderSecondary: '#edf1f8',
 
-    colorText: '#0b1c30',
-    colorTextSecondary: '#46464d',
-    colorTextTertiary: '#77767e',
-    colorTextQuaternary: '#c7c5cd',
+    colorText: '#172033',
+    colorTextSecondary: '#64748b',
+    colorTextTertiary: '#94a3b8',
+    colorTextQuaternary: '#cbd5e1',
 
     borderRadius: 8,
     fontFamily: '"Inter", system-ui, sans-serif',
@@ -34,38 +34,38 @@ export const ctkcTheme: ThemeConfig = {
   },
   components: {
     Layout: {
-      bodyBg: '#f8f9ff',
+      bodyBg: '#f4f6fa',
       headerBg: 'transparent',
-      siderBg: '#1e2238',
-      triggerBg: '#2a304f',
+      siderBg: 'transparent',
+      triggerBg: '#161b2e',
     },
     Menu: {
       darkItemBg: 'transparent',
       darkSubMenuItemBg: 'transparent',
-      darkItemSelectedBg: 'rgba(255,255,255,0.12)',
-      darkItemSelectedColor: '#ffffff',
-      darkItemColor: '#c2c5e2',
-      darkItemHoverBg: 'rgba(255,255,255,0.07)',
-      darkItemHoverColor: '#ffffff',
+      itemSelectedBg: '#161b2e',
+      itemSelectedColor: '#ffffff',
+      itemColor: '#64748b',
+      itemHoverBg: '#f4f6fa',
+      itemHoverColor: '#172033',
       itemBorderRadius: 8,
     },
     Table: {
-      headerBg: '#eff4ff',
-      rowHoverBg: '#eff4ff',
-      borderColor: '#e5eeff',
+      headerBg: '#f4f6fa',
+      rowHoverBg: '#f8fafc',
+      borderColor: '#edf1f8',
     },
     Card: {
       colorBgContainer: '#ffffff',
     },
     Input: {
       colorBgContainer: '#ffffff',
-      activeBorderColor: '#1e2238',
-      hoverBorderColor: '#595d76',
-      activeShadow: '0 0 0 3px rgba(30, 34, 56, 0.10)',
+      activeBorderColor: '#161b2e',
+      hoverBorderColor: '#94a3b8',
+      activeShadow: '0 0 0 3px rgba(22, 27, 46, 0.10)',
     },
     Select: {
       colorBgContainer: '#ffffff',
-      optionSelectedBg: '#e5eeff',
+      optionSelectedBg: '#f4f6fa',
     },
     DatePicker: {
       colorBgContainer: '#ffffff',
@@ -73,39 +73,39 @@ export const ctkcTheme: ThemeConfig = {
     Button: {
       primaryShadow: 'none',
       defaultShadow: 'none',
-      colorPrimaryHover: '#2a304f',
+      colorPrimaryHover: '#252c43',
     },
     Tag: {
-      defaultBg: '#e5eeff',
-      defaultColor: '#1e2238',
+      defaultBg: '#edf1f8',
+      defaultColor: '#161b2e',
     },
     Tabs: {
       inkBarColor: '#c59b27',
-      itemActiveColor: '#1e2238',
-      itemSelectedColor: '#1e2238',
-      itemHoverColor: '#1e2238',
+      itemActiveColor: '#161b2e',
+      itemSelectedColor: '#161b2e',
+      itemHoverColor: '#161b2e',
     },
     Descriptions: {
-      labelBg: '#eff4ff',
+      labelBg: '#f4f6fa',
     },
   },
 }
 
 export const colors = {
-  primary: '#1e2238',
-  primaryHover: '#2a304f',
-  gold: '#c59b27',
-  goldContainer: '#fece57',
+  primary: '#161b2e',
+  primaryHover: '#252c43',
+  gold: '#d4a340',
+  goldContainer: '#f5c868',
   azure: '#3b82f6',
-  surface: '#f8f9ff',
-  surfaceLow: '#eff4ff',
-  surfaceContainer: '#e5eeff',
-  surfaceHigh: '#dce9ff',
-  surfaceHighest: '#d3e4fe',
-  onSurface: '#0b1c30',
-  onSurfaceVariant: '#46464d',
-  outline: '#77767e',
-  outlineVariant: '#c7c5cd',
+  surface: '#f4f6fa',
+  surfaceLow: '#f0f3f8',
+  surfaceContainer: '#e9eef6',
+  surfaceHigh: '#e5e9f2',
+  surfaceHighest: '#dce2ec',
+  onSurface: '#172033',
+  onSurfaceVariant: '#64748b',
+  outline: '#94a3b8',
+  outlineVariant: '#cbd5e1',
   success: '#10b981',
   successBg: '#ecfdf5',
   successText: '#065f46',

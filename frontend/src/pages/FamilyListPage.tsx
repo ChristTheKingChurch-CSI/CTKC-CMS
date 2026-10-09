@@ -172,54 +172,26 @@ export function FamilyListPage() {
   }
 
   return (
-    <div>
-      {/* Header */}
-      <div
-        style={{
-          background: '#ffffff',
-          borderRadius: 16,
-          border: '1px solid var(--clr-surface-high)',
-          boxShadow: 'var(--shadow-sm)',
-          padding: '24px 28px',
-          marginBottom: 20,
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 16,
-        }}
-      >
+    <div className="family-list-page">
+      <header className="family-list-header surface-card">
         <div>
-          <p style={{ margin: '0 0 2px', fontFamily: 'var(--font-display)', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--clr-gold)' }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 13, verticalAlign: 'middle', marginRight: 4 }}>groups</span>
-            Family Registry
+          <p className="family-list-kicker">
+            <span className="material-symbols-outlined" aria-hidden="true">groups</span>
+            Church registry
           </p>
           <h1 className="page-title">Family Records</h1>
-          <p className="page-subtitle">
-            Search, manage, and verify all registered households.
-          </p>
+          <p className="page-subtitle">Search and manage registered households and membership status.</p>
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button className="btn-ghost">
-            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>file_download</span>
-            Export Roster
-          </button>
+        <div className="family-list-actions">
           <button className="btn-primary" onClick={() => navigate('/families/new')}>
-            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>person_add</span>
+            <span className="material-symbols-outlined" aria-hidden="true">person_add</span>
             Register New Family
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Summary stats */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: 12,
-          marginBottom: 20,
-        }}
-      >
+      <div className="family-list-stats">
         {[
           {
             icon: 'cottage',
@@ -240,16 +212,7 @@ export function FamilyListPage() {
         ].map((s, i) => (
           <div
             key={i}
-            style={{
-              background: '#ffffff',
-              border: '1px solid var(--clr-surface-high)',
-              borderRadius: 12,
-              padding: '16px 20px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              boxShadow: 'var(--shadow-sm)',
-            }}
+            className="family-list-stat surface-card"
           >
             <div>
               <p style={{ margin: '0 0 4px', fontSize: 12, color: 'var(--clr-on-surface-variant)', fontWeight: 500 }}>{s.label}</p>
@@ -259,9 +222,9 @@ export function FamilyListPage() {
             </div>
             <div
               style={{
-                width: 44,
-                height: 44,
-                borderRadius: 10,
+                width: 40,
+                height: 40,
+                borderRadius: 12,
                 background: s.warn && (s.value as number) > 0 ? 'var(--clr-error-bg)' : 'var(--clr-surface-low)',
                 color: s.warn && (s.value as number) > 0 ? 'var(--clr-error)' : 'var(--clr-primary)',
                 display: 'flex',
@@ -276,25 +239,14 @@ export function FamilyListPage() {
       </div>
 
       {/* Filters */}
-      <div
-        style={{
-          background: '#ffffff',
-          border: '1px solid var(--clr-surface-high)',
-          borderRadius: 12,
-          padding: '14px 20px',
-          marginBottom: 4,
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 10,
-        }}
-      >
+      <div className="family-list-filters surface-card" role="search" aria-label="Filter family records">
         <Input
           allowClear
           prefix={<span className="material-symbols-outlined" style={{ fontSize: 18, color: 'var(--clr-on-surface-variant)' }}>search</span>}
           placeholder="Search by family name, head of household, or ID..."
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          style={{ width: 340, borderRadius: 8 }}
+          style={{ width: 'min(100%, 380px)', borderRadius: 10 }}
         />
         <Space wrap size={6}>
           <Select
@@ -311,15 +263,7 @@ export function FamilyListPage() {
       </div>
 
       {/* Table */}
-      <div
-        style={{
-          background: '#ffffff',
-          borderRadius: 12,
-          border: '1px solid var(--clr-surface-high)',
-          boxShadow: 'var(--shadow-sm)',
-          overflow: 'hidden',
-        }}
-      >
+      <div className="family-list-table surface-card">
         <Table
           rowKey="family_id"
           columns={columns}

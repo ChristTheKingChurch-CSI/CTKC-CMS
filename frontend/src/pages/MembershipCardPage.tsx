@@ -4,9 +4,10 @@ import { Link, useParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { api, headOfFamilyName } from '../api'
 import type { Family } from '../api'
+import { ChurchLogo } from '../components/ChurchLogo'
 
 /**
- * Printable parish membership card.
+ * Printable church membership card.
  *
  * The QR encodes the plain membership number (e.g. "CTKC001") so a USB
  * keyboard-wedge scanner reads it straight into the receipt Identify field.
@@ -77,11 +78,11 @@ export function MembershipCardPage() {
       <div className="receipt-paper" style={{ maxWidth: 520, margin: '0 auto' }}>
         <div style={{ textAlign: 'center', borderBottom: '1px solid var(--clr-outline-variant)', paddingBottom: 12, marginBottom: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 22, color: 'var(--clr-primary)' }}>church</span>
+            <ChurchLogo className="membership-card-logo" />
             <strong style={{ fontFamily: 'var(--font-display)', fontSize: 18 }}>Christ the King Church</strong>
           </div>
           <div style={{ fontSize: 12, color: 'var(--clr-on-surface-variant)', letterSpacing: '0.06em' }}>
-            PARISH MEMBERSHIP CARD
+            CHURCH MEMBERSHIP CARD
           </div>
         </div>
 
@@ -100,7 +101,7 @@ export function MembershipCardPage() {
         </div>
 
         <div style={{ marginTop: 20, paddingTop: 12, borderTop: '1px dashed var(--clr-outline-variant)', fontSize: 11, color: 'var(--clr-on-surface-variant)', textAlign: 'center' }}>
-          Present this card when making contributions. The QR code can be scanned at the parish counter.
+          Present this card when making contributions. The QR code can be scanned at the church counter.
         </div>
       </div>
     </div>
