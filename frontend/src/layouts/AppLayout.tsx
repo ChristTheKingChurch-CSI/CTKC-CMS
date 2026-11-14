@@ -18,6 +18,7 @@ const navItems: NavItem[] = [
   { key: '/families', icon: 'groups', label: 'Families & Members', section: 'Church' },
   { key: '/families/new', icon: 'person_add', label: 'Register Family', section: 'Church' },
   { key: '/receipts/new', icon: 'volunteer_activism', label: 'Contributions & Receipts', section: 'Finance' },
+  { key: '/receipts', icon: 'receipt_long', label: 'Receipts', section: 'Finance' },
   { key: '/treasurers', icon: 'draw', label: 'Treasurers', section: 'Finance' },
 ]
 
@@ -43,7 +44,8 @@ export function AppLayout() {
 
   const selected = useMemo(() => {
     if (location.pathname.startsWith('/treasurers')) return '/treasurers'
-    if (location.pathname.startsWith('/receipts')) return '/receipts/new'
+    if (location.pathname === '/receipts/new') return '/receipts/new'
+    if (location.pathname.startsWith('/receipts')) return '/receipts'
     if (location.pathname === '/families/new') return '/families/new'
     if (location.pathname.startsWith('/families')) return '/families'
     return '/'

@@ -181,12 +181,18 @@ export function FamilyFormPage() {
 
   function validateBeforeSave() {
     const memberRows = Object.values(members);
-    if (!form.address.trim()) {
+    // Migrated records may have gaps and stay editable while they are proof-checked:
+    // only a missing address that was recorded before, or a brand-new member, is held back.
+    if (!form.address.trim() && !(existingFamily && !existingFamily.address?.trim())) {
       setSaveError('Family address is required.');
       return false;
     }
-    if (memberRows.length === 0 || memberRows.some((member) => !String(member.name || '').trim() || !member.relationship_id || !member.gender)) {
-      setSaveError('Each family member needs a name, relationship, and gender.');
+    if (memberRows.length === 0 || memberRows.some((member) => !String(member.name || '').trim() || !member.relationship_id)) {
+      setSaveError('Each family member needs a name and relationship.');
+      return false;
+    }
+    if (memberRows.some((member) => !member.member_id && !member.gender)) {
+      setSaveError('Each new family member needs a gender.');
       return false;
     }
     if (memberRows.some((member) => !member.membership_start_date && !member.membership_start_year)) {
@@ -199,6 +205,10 @@ export function FamilyFormPage() {
     }
     if (memberRows.some((member) => member.transfer_status && member.transfer_status !== 'None' && (!member.transfer_church_name || !member.transfer_date))) {
       setSaveError('Transferred members need a church name and transfer date.');
+      return false;
+    }
+    if (memberRows.some((member) => member.transfer_status === 'Transferred Out' && !member.membership_end_date)) {
+      setSaveError('Transferred-out members need a membership end date.');
       return false;
     }
     if (approveActive && !approvalDoc) {
@@ -559,7 +569,7 @@ export function FamilyFormPage() {
                   <label className="text-label-sm text-label-sm text-on-surface-variant mb-1 block">Gender</label>
                   <select
                     className="w-full px-3 py-2 rounded-lg border border-surface-container-high bg-surface text-on-surface text-body-md focus:outline-none focus:ring-2 focus:ring-primary"
-                    value={m.gender}
+                    value={m.gender || ''}
                     onChange={(e) => updateMember(m.sl_no, 'gender', e.target.value)}
                   >
                     <option value="">Select gender</option>
@@ -581,14 +591,14 @@ export function FamilyFormPage() {
 
                 <div>
                   <label className="text-label-sm text-label-sm text-on-surface-variant mb-1 block">
-                    Address of Worship
+                    Occupation
                     <span className="text-label-sm ml-2">(optional)</span>
                   </label>
                   <input
                     className="w-full px-3 py-2 rounded-lg border border-surface-container-high bg-surface text-on-surface text-body-md placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary"
                     value={m.occupation || ''}
                     onChange={(e) => updateMember(m.sl_no, 'occupation', e.target.value)}
-                    placeholder="Place of worship / occupation"
+                    placeholder="Occupation"
                   />
                 </div>
 
@@ -697,6 +707,57 @@ export function FamilyFormPage() {
                     onChange={(e) => updateMember(m.sl_no, 'membership_start_year', e.target.value || null)}
                   />
                 </div>
+
+                <div>
+                  <label className="text-label-sm text-on-surface-variant mb-1 block">Transfer Status</label>
+                  <select
+                    className="w-full px-3 py-2 rounded-lg border border-surface-container-high bg-surface text-on-surface text-body-md focus:outline-none focus:ring-2 focus:ring-primary"
+                    value={m.transfer_status || 'None'}
+                    onChange={(e) => updateMember(m.sl_no, 'transfer_status', e.target.value)}
+                  >
+                    <option value="None">No transfer</option>
+                    <option value="Transferred In">Transferred in</option>
+                    <option value="Transferred Out">Transferred out</option>
+                  </select>
+                </div>
+
+                {m.transfer_status && m.transfer_status !== 'None' && (
+                  <>
+                    <div>
+                      <label className="text-label-sm text-on-surface-variant mb-1 block">Transfer Church Name</label>
+                      <input
+                        className="w-full px-3 py-2 rounded-lg border border-surface-container-high bg-surface text-on-surface text-body-md placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary"
+                        value={m.transfer_church_name || ''}
+                        onChange={(e) => updateMember(m.sl_no, 'transfer_church_name', e.target.value)}
+                        maxLength={100}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-label-sm text-on-surface-variant mb-1 block">Transfer Date</label>
+                      <input
+                        type="date"
+                        className="w-full px-3 py-2 rounded-lg border border-surface-container-high bg-surface text-on-surface text-body-md"
+                        value={m.transfer_date || ''}
+                        onChange={(e) => updateMember(m.sl_no, 'transfer_date', e.target.value || null)}
+                      />
+                    </div>
+                  </>
+                )}
+
+                {m.transfer_status === 'Transferred Out' && (
+                  <div>
+                    <label className="text-label-sm text-on-surface-variant mb-1 block">Membership End Date</label>
+                    <input
+                      type="date"
+                      className="w-full px-3 py-2 rounded-lg border border-surface-container-high bg-surface text-on-surface text-body-md"
+                      value={m.membership_end_date || ''}
+                      onChange={(e) => updateMember(m.sl_no, 'membership_end_date', e.target.value || null)}
+                    />
+                    <p className="text-label-sm text-on-surface-variant mt-1">
+                      Once the Transfer Out Document is uploaded and saved, this member moves to Former Members.
+                    </p>
+                  </div>
+                )}
 
                 <div className="md:col-span-2 flex items-center gap-4">
                   <label className="flex-1">

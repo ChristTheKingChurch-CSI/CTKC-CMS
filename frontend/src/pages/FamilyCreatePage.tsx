@@ -283,6 +283,10 @@ export function FamilyCreatePage() {
       setError('Transferred members need a church name and transfer date.')
       return
     }
+    if (members.some((member) => member.transfer_status === 'Transferred Out' && !member.membership_end_date)) {
+      setError('Transferred-out members need a membership end date.')
+      return
+    }
     if (members.some((member) => member.primary_contact_type === 'WhatsApp' && !member.whatsapp_number)) {
       setError('Enter a WhatsApp number when WhatsApp is the primary contact.')
       return
@@ -643,7 +647,7 @@ export function FamilyCreatePage() {
                   <Field label="Date of Death (if applicable)">
                     <input className="family-form-control" type="date" value={member.dod} onChange={(event) => updateMember(member.draftId, 'dod', event.target.value)} />
                   </Field>
-                  <Field label="Date of Worship">
+                  <Field label="Date of Wedding">
                     <input className="family-form-control" type="date" value={member.dow} onChange={(event) => updateMember(member.draftId, 'dow', event.target.value)} />
                   </Field>
                 </div>

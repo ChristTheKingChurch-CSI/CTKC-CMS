@@ -14,6 +14,11 @@ export function PrintableReceipt({ receipt }: { receipt: Receipt }) {
   return (
     <>
       <div className="printable-receipt" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 24, textAlign: 'left', color: '#1e293b', marginBottom: 24 }}>
+        {receipt.is_cancelled && (
+          <div style={{ border: '2px solid #ba1a1a', borderRadius: 6, color: '#ba1a1a', padding: '6px 10px', marginBottom: 14, fontSize: 12 }}>
+            <strong>CANCELLED</strong>{receipt.cancellation_reason ? ` — ${receipt.cancellation_reason}` : ''}
+          </div>
+        )}
         <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid #0f172a', paddingBottom: 12, marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
             <ChurchLogo className="receipt-logo" />
@@ -33,6 +38,13 @@ export function PrintableReceipt({ receipt }: { receipt: Receipt }) {
             <span style={{ color: '#64748b' }}>Received with thanks from:</span>
             <div style={{ fontWeight: 700, fontSize: 13 }}>{receipt.head_of_family_name}</div>
             <div style={{ color: '#64748b' }}>Membership ID: {receipt.membership_number || '—'}</div>
+            {receipt.payment_mode && <div style={{ color: '#64748b' }}>Payment Mode: {receipt.payment_mode}</div>}
+            {receipt.period_from && receipt.period_to && (
+              <div style={{ color: '#64748b' }}>
+                Subscription Period: {dayjs(receipt.period_from).format('MMM YYYY')} – {dayjs(receipt.period_to).format('MMM YYYY')}
+                {receipt.payment_timing ? ` (${receipt.payment_timing})` : ''}
+              </div>
+            )}
           </div>
           <div style={{ textAlign: 'right', maxWidth: 220 }}>
             <span style={{ color: '#64748b' }}>Address:</span>
@@ -64,6 +76,12 @@ export function PrintableReceipt({ receipt }: { receipt: Receipt }) {
             </tr>
           </tbody>
         </table>
+
+        {receipt.remarks && (
+          <div style={{ fontSize: 12, marginBottom: 14 }}>
+            <span style={{ color: '#64748b' }}>Remarks:</span> {receipt.remarks}
+          </div>
+        )}
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', paddingTop: 10, borderTop: '1px dashed #cbd5e1', fontSize: 11 }}>
           <div style={{ color: '#64748b' }}>

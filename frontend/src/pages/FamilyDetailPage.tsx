@@ -83,7 +83,7 @@ function MemberRow({ member, editable }: { member: Member; editable?: boolean })
       )}
       {member.occupation && (
         <div style={{ fontSize: 12, color: 'var(--clr-on-surface-variant)', gridColumn: '1 / -1' }}>
-          <span style={{ fontWeight: 500, color: 'var(--clr-on-surface)' }}>Occupation / Worship:</span> {member.occupation}
+          <span style={{ fontWeight: 500, color: 'var(--clr-on-surface)' }}>Occupation:</span> {member.occupation}
         </div>
       )}
       {member.transfer_status && member.transfer_status !== 'None' && (
@@ -242,6 +242,7 @@ export function FamilyDetailPage() {
   const isArchived = Boolean(family.is_deleted)
   const documents = family.documents ?? []
   const members = family.members ?? []
+  const formerMembers = family.former_members ?? []
 
   return (
     <div className="page-shell">
@@ -387,6 +388,18 @@ export function FamilyDetailPage() {
                       ))}
                     </div>
                   </>
+                )}
+                {formerMembers.length > 0 && (
+                  <div style={{ marginTop: 16 }}>
+                    <div style={{ marginBottom: 12, fontSize: 12, color: 'var(--clr-on-surface-variant)' }}>
+                      Former members (transferred out)
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      {formerMembers.map((m) => (
+                        <MemberRow key={m.member_id ?? m.sl_no} member={m} />
+                      ))}
+                    </div>
+                  </div>
                 )}
               </div>
             ),

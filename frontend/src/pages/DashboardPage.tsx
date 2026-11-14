@@ -15,7 +15,7 @@ export function DashboardPage() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    Promise.all([api.listFamilies(), api.listReceipts()])
+    Promise.all([api.listFamilies(), api.listReceipts({ include_cancelled: true })])
       .then(([f, r]) => {
         setFamilies(f)
         setReceipts(r)
@@ -27,11 +27,12 @@ export function DashboardPage() {
   const familyCount = families.length
   const memberCount = families.reduce((n, f) => n + f.members.length, 0)
   const pending = families.filter((f) => !f.is_approved).length
-  const thisYearReceipts = receipts.filter((receipt) => dayjs(receipt.receipt_date).year() === dayjs().year())
+  const validReceipts = receipts.filter((receipt) => !receipt.is_cancelled)
+  const thisYearReceipts = validReceipts.filter((receipt) => dayjs(receipt.receipt_date).year() === dayjs().year())
   const totalRevenue = thisYearReceipts.reduce((sum, receipt) => sum + Number(receipt.total_amount), 0)
   const monthTotals = Array.from({ length: 6 }, (_, index) => {
     const month = dayjs().startOf('month').subtract(5 - index, 'month')
-    const amount = receipts
+    const amount = validReceipts
       .filter((receipt) => dayjs(receipt.receipt_date).isSame(month, 'month'))
       .reduce((sum, receipt) => sum + Number(receipt.total_amount), 0)
     return { label: month.format('MMM'), amount }
@@ -171,7 +172,10 @@ export function DashboardPage() {
             <h2 id="recent-receipts-title">Recent contribution receipts</h2>
             <p className="dashboard-section-description">Latest issued church receipts</p>
           </div>
-          <Button type="link" onClick={() => navigate('/receipts/new')}>Issue receipt</Button>
+          <div>
+            <Button type="link" onClick={() => navigate('/receipts')}>View all</Button>
+            <Button type="link" onClick={() => navigate('/receipts/new')}>Issue receipt</Button>
+          </div>
         </div>
         <List
           loading={loading}
@@ -254,7 +258,7 @@ export function DashboardPage() {
                 }
                 description={
                   <span style={{ color: 'var(--clr-on-surface-variant)', fontSize: 12 }}>
-                    {item.membership_number ?? '—'} · {item.receipt_date} · {item.line_items.map((l) => l.category_name).join(', ')}
+                    {item.membership_number ?? '—'} · {item.receipt_date} · {item.line_items.map((l) => l.category_name).join(', ')}{item.is_cancelled ? ' · Cancelled' : ''}
                   </span>
                 }
               />

@@ -10,6 +10,7 @@ import { FamilyCreatePage } from './pages/FamilyCreatePage'
 import { FamilyDetailPage } from './pages/FamilyDetailPage'
 import { MembershipCardPage } from './pages/MembershipCardPage'
 import { ReceiptFlowPage } from './pages/ReceiptFlowPage'
+import { ReceiptListPage } from './pages/ReceiptListPage'
 import { ReceiptPrintPage } from './pages/ReceiptPrintPage'
 import { TreasurerPage } from './pages/TreasurerPage'
 import { LoginPage } from './pages/LoginPage'
@@ -32,6 +33,7 @@ export default function App() {
                   <Route path="families/:id" element={<FamilyDetailPage />} />
                   <Route path="families/:id/edit" element={<FamilyFormPage />} />
                   <Route path="families/:id/card" element={<MembershipCardPage />} />
+                  <Route path="receipts" element={<ReceiptListPage />} />
                   <Route path="receipts/new" element={<ReceiptFlowPage />} />
                   <Route path="receipts/:id/print" element={<ReceiptPrintPage />} />
                   <Route path="treasurers" element={<TreasurerPage />} />

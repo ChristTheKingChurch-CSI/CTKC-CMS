@@ -1,10 +1,34 @@
-import { Button, Input, Select, Spin, Tag, message } from 'antd'
+import { Button, DatePicker, Input, Select, Spin, message } from 'antd'
 import type { InputRef } from 'antd'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import dayjs from 'dayjs'
-import { api, formatInr, headOfFamilyName } from '../api'
+import { api, apiErrorText, formatInr, headOfFamilyName } from '../api'
 import type { ContributionCategory, Family, Receipt, Treasurer } from '../api'
 import { PrintableReceipt, printReceiptVoucher } from '../components/PrintableReceipt'
+
+const parameterInputStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '8px 12px',
+  borderRadius: 8,
+  border: '1px solid var(--clr-surface-high)',
+  background: 'var(--clr-surface-low)',
+  color: 'var(--clr-on-surface)',
+  fontFamily: 'var(--font-display)',
+  fontSize: 13,
+  outline: 'none',
+}
+
+function findSubscriptionCategory(categories: ContributionCategory[]) {
+  return categories.find((c) =>
+    c.name.toLowerCase().includes('subscription') || c.name.toLowerCase().includes('monthly')
+  )
+}
+
+/** Whole months covered by a YYYY-MM range, or 0 when the range is incomplete or backwards. */
+function monthsInPeriod(from: string, to: string) {
+  if (!from || !to) return 0
+  return Math.max(0, dayjs(`${to}-01`).diff(dayjs(`${from}-01`), 'month') + 1)
+}
 
 function StepIndicator({ current }: { current: number }) {
   const steps = [
@@ -185,11 +209,6 @@ function SelectedFamilyBar({ family, onClear }: { family: Family; onClear: () =>
                 {family.membership_number}
               </span>
             )}
-            {family.subscription_amount != null && (
-              <Tag color="blue" style={{ margin: 0, fontSize: 11 }}>
-                Pledged: {formatInr(Number(family.subscription_amount))}/mo
-              </Tag>
-            )}
           </div>
           <div style={{ fontSize: 12, color: 'var(--clr-on-surface-variant)', marginTop: 3 }}>
             {family.address}
@@ -212,9 +231,13 @@ interface LedgerFormProps {
   selectedTreasurerId: number | null
   setSelectedTreasurerId: (id: number | null) => void
   receiptDate: string
-  setReceiptDate: (d: string) => void
   paymentMode: string
   setPaymentMode: (m: string) => void
+  periodFrom: string
+  periodTo: string
+  onPeriodChange: (from: string, to: string) => void
+  remarks: string
+  setRemarks: (r: string) => void
   onReview: () => void
 }
 
@@ -226,9 +249,13 @@ function LedgerForm({
   selectedTreasurerId,
   setSelectedTreasurerId,
   receiptDate,
-  setReceiptDate,
   paymentMode,
   setPaymentMode,
+  periodFrom,
+  periodTo,
+  onPeriodChange,
+  remarks,
+  setRemarks,
   onReview,
 }: LedgerFormProps) {
   const grandTotal = useMemo(() => {
@@ -236,6 +263,9 @@ function LedgerForm({
   }, [ledgerAmounts])
 
   const selectedTreasurer = treasurers.find((t) => t.treasurer_id === selectedTreasurerId)
+  const subscriptionCategory = findSubscriptionCategory(categories)
+  const subscriptionAmount = subscriptionCategory ? ledgerAmounts[subscriptionCategory.category_id] || 0 : 0
+  const periodMissing = subscriptionAmount > 0 && monthsInPeriod(periodFrom, periodTo) === 0
 
   const handleAmountChange = (catId: number, rawVal: string) => {
     const val = Math.max(0, parseInt(rawVal, 10) || 0)
@@ -353,22 +383,7 @@ function LedgerForm({
             <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--clr-on-surface)', marginBottom: 6 }}>
               Receipt Date
             </label>
-            <input
-              type="date"
-              value={receiptDate}
-              onChange={(e) => setReceiptDate(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: 8,
-                border: '1px solid var(--clr-surface-high)',
-                background: 'var(--clr-surface-low)',
-                color: 'var(--clr-on-surface)',
-                fontFamily: 'var(--font-display)',
-                fontSize: 13,
-                outline: 'none',
-              }}
-            />
+            <input type="date" value={receiptDate} disabled style={parameterInputStyle} />
           </div>
 
           <div style={{ marginBottom: 14 }}>
@@ -392,6 +407,50 @@ function LedgerForm({
                 <span style={{ fontSize: 11, color: 'var(--clr-on-surface-variant)' }}>Signature on file</span>
               </div>
             )}
+          </div>
+
+          {subscriptionAmount > 0 && (
+            <div style={{ marginBottom: 14 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--clr-on-surface)', marginBottom: 6 }}>
+                Subscription Period (From – To)
+              </label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 6 }}>
+                <DatePicker
+                  picker="month"
+                  format="MMM YYYY"
+                  aria-label="Subscription period from"
+                  allowClear={false}
+                  inputReadOnly
+                  value={periodFrom ? dayjs(`${periodFrom}-01`) : null}
+                  onChange={(d) => onPeriodChange(d ? d.format('YYYY-MM') : '', periodTo)}
+                  style={{ width: '100%' }}
+                />
+                <DatePicker
+                  picker="month"
+                  format="MMM YYYY"
+                  aria-label="Subscription period to"
+                  allowClear={false}
+                  inputReadOnly
+                  value={periodTo ? dayjs(`${periodTo}-01`) : null}
+                  disabledDate={(d) => Boolean(periodFrom) && d.isBefore(dayjs(`${periodFrom}-01`), 'month')}
+                  onChange={(d) => onPeriodChange(periodFrom, d ? d.format('YYYY-MM') : '')}
+                  style={{ width: '100%' }}
+                />
+              </div>
+            </div>
+          )}
+
+          <div style={{ marginBottom: 14 }}>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--clr-on-surface)', marginBottom: 6 }}>
+              Remarks
+            </label>
+            <textarea
+              rows={2}
+              maxLength={200}
+              value={remarks}
+              onChange={(e) => setRemarks(e.target.value)}
+              style={{ ...parameterInputStyle, resize: 'vertical' }}
+            />
           </div>
 
           <div>
@@ -442,7 +501,7 @@ function LedgerForm({
             type="primary"
             size="large"
             block
-            disabled={grandTotal <= 0 || !selectedTreasurerId}
+            disabled={grandTotal <= 0 || !selectedTreasurerId || periodMissing}
             onClick={onReview}
             style={{ height: 44, fontSize: 14, fontWeight: 700 }}
           >
@@ -450,9 +509,13 @@ function LedgerForm({
             Review &amp; Issue Receipt
           </Button>
 
-          {(!selectedTreasurerId || grandTotal <= 0) && (
+          {(!selectedTreasurerId || grandTotal <= 0 || periodMissing) && (
             <div style={{ marginTop: 8, fontSize: 11, color: 'var(--clr-on-surface-variant)', textAlign: 'center' }}>
-              {!selectedTreasurerId ? 'Select a treasurer to proceed' : 'Enter at least one contribution amount'}
+              {!selectedTreasurerId
+                ? 'Select a treasurer to proceed'
+                : grandTotal <= 0
+                  ? 'Enter at least one contribution amount'
+                  : 'Choose a valid subscription period'}
             </div>
           )}
         </div>
@@ -488,6 +551,9 @@ interface ReviewModalProps {
   selectedTreasurerId: number
   receiptDate: string
   paymentMode: string
+  periodFrom: string
+  periodTo: string
+  remarks: string
   submitting: boolean
   onConfirm: () => void
   onClose: () => void
@@ -501,6 +567,9 @@ function ReviewModal({
   selectedTreasurerId,
   receiptDate,
   paymentMode,
+  periodFrom,
+  periodTo,
+  remarks,
   submitting,
   onConfirm,
   onClose,
@@ -514,6 +583,8 @@ function ReviewModal({
     }))
 
   const grandTotal = items.reduce((sum, item) => sum + item.amount, 0)
+  const subscriptionCategory = findSubscriptionCategory(categories)
+  const hasSubscription = Boolean(subscriptionCategory && (ledgerAmounts[subscriptionCategory.category_id] || 0) > 0)
 
   return (
     <div className="receipt-review-overlay">
@@ -543,6 +614,13 @@ function ReviewModal({
             </div>
           </div>
 
+          {hasSubscription && (
+            <div style={{ marginTop: 16, fontSize: 13 }}>
+              <span style={{ fontSize: 11, color: '#64748b', display: 'block', textTransform: 'uppercase', fontWeight: 600 }}>Subscription Period</span>
+              {dayjs(`${periodFrom}-01`).format('MMM YYYY')} – {dayjs(`${periodTo}-01`).format('MMM YYYY')}
+            </div>
+          )}
+
           <div style={{ margin: '16px 0' }}>
             <span style={{ fontSize: 11, color: '#64748b', display: 'block', textTransform: 'uppercase', fontWeight: 600, marginBottom: 8 }}>
               Allocations
@@ -566,6 +644,13 @@ function ReviewModal({
               </tbody>
             </table>
           </div>
+
+          {remarks.trim() && (
+            <div style={{ fontSize: 13 }}>
+              <span style={{ fontSize: 11, color: '#64748b', display: 'block', textTransform: 'uppercase', fontWeight: 600 }}>Remarks</span>
+              {remarks.trim()}
+            </div>
+          )}
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 20, paddingTop: 16, borderTop: '1px dashed #cbd5e1' }}>
             <div>
@@ -640,11 +725,16 @@ export function ReceiptFlowPage() {
 
   const [ledgerAmounts, setLedgerAmounts] = useState<Record<number, number>>({})
   const [selectedTreasurerId, setSelectedTreasurerId] = useState<number | null>(null)
-  const [receiptDate, setReceiptDate] = useState<string>(() => dayjs().format('YYYY-MM-DD'))
+  const receiptDate = dayjs().format('YYYY-MM-DD')
   const [paymentMode, setPaymentMode] = useState<string>('Cash')
+  const [periodFrom, setPeriodFrom] = useState('')
+  const [periodTo, setPeriodTo] = useState('')
+  const [remarks, setRemarks] = useState('')
 
   const [showReview, setShowReview] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  // Blocks a second click that lands before the button has re-rendered as busy.
+  const issuingRef = useRef(false)
   const [issuedReceipt, setIssuedReceipt] = useState<Receipt | null>(null)
 
   useEffect(() => {
@@ -670,29 +760,24 @@ export function ReceiptFlowPage() {
   const handleSelectFamily = (f: Family) => {
     setFamily(f)
     setStep(2)
+    setPeriodFrom('')
+    setPeriodTo('')
+  }
 
-    // Pre-populate monthly subscription if pledged
-    if (f.subscription_amount != null && Number(f.subscription_amount) > 0) {
-      const subCat = categories.find((c) =>
-        c.name.toLowerCase().includes('subscription') || c.name.toLowerCase().includes('monthly')
-      )
-      if (subCat) {
-        setLedgerAmounts((prev) => ({
-          ...prev,
-          [subCat.category_id]: Number(f.subscription_amount),
-        }))
-      }
-    }
+  const handlePeriodChange = (from: string, to: string) => {
+    setPeriodFrom(from)
+    setPeriodTo(to)
   }
 
   const handleClearFamily = () => {
     setFamily(null)
     setLedgerAmounts({})
+    setRemarks('')
     setStep(1)
   }
 
   const handleConfirmIssue = async () => {
-    if (!family || !selectedTreasurerId) return
+    if (!family || !selectedTreasurerId || issuingRef.current) return
     const line_items = Object.entries(ledgerAmounts)
       .map(([catId, amount]) => ({
         category_id: Number(catId),
@@ -705,12 +790,19 @@ export function ReceiptFlowPage() {
       return
     }
 
+    const subCat = findSubscriptionCategory(categories)
+    const hasSubscription = line_items.some((li) => li.category_id === subCat?.category_id)
+
+    issuingRef.current = true
     setSubmitting(true)
     try {
       const created = await api.createReceipt({
         family_id: family.family_id,
         treasurer_id: selectedTreasurerId,
-        receipt_date: receiptDate,
+        payment_mode: paymentMode,
+        remarks: remarks.trim() || null,
+        period_from: hasSubscription ? `${periodFrom}-01` : null,
+        period_to: hasSubscription ? dayjs(`${periodTo}-01`).endOf('month').format('YYYY-MM-DD') : null,
         line_items,
       })
       setIssuedReceipt(created)
@@ -718,8 +810,9 @@ export function ReceiptFlowPage() {
       setStep(4)
       message.success(`Receipt ${created.receipt_number} issued successfully!`)
     } catch (e) {
-      message.error(e instanceof Error ? e.message : String(e))
+      message.error(apiErrorText(e))
     } finally {
+      issuingRef.current = false
       setSubmitting(false)
     }
   }
@@ -728,7 +821,7 @@ export function ReceiptFlowPage() {
     setFamily(null)
     setLedgerAmounts({})
     setIssuedReceipt(null)
-    setReceiptDate(dayjs().format('YYYY-MM-DD'))
+    setRemarks('')
     setStep(1)
   }
 
@@ -765,9 +858,13 @@ export function ReceiptFlowPage() {
             selectedTreasurerId={selectedTreasurerId}
             setSelectedTreasurerId={setSelectedTreasurerId}
             receiptDate={receiptDate}
-            setReceiptDate={setReceiptDate}
             paymentMode={paymentMode}
             setPaymentMode={setPaymentMode}
+            periodFrom={periodFrom}
+            periodTo={periodTo}
+            onPeriodChange={handlePeriodChange}
+            remarks={remarks}
+            setRemarks={setRemarks}
             onReview={() => setShowReview(true)}
           />
         </>
@@ -782,6 +879,9 @@ export function ReceiptFlowPage() {
           selectedTreasurerId={selectedTreasurerId}
           receiptDate={receiptDate}
           paymentMode={paymentMode}
+          periodFrom={periodFrom}
+          periodTo={periodTo}
+          remarks={remarks}
           submitting={submitting}
           onConfirm={handleConfirmIssue}
           onClose={() => setShowReview(false)}
