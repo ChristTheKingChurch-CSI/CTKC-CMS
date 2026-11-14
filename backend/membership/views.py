@@ -2,10 +2,10 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import viewsets, generics
 from rest_framework.decorators import action
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.response import Response
 
-from .models import DocumentType, Family, RelationshipType
+from .models import HEAD_OF_FAMILY, DocumentType, Family, Member, RelationshipType
 from .serializers import (
     DocumentTypeSerializer,
     FamilySerializer,
@@ -13,6 +13,7 @@ from .serializers import (
 )
 
 MEMBERSHIP_PREFIX = 'CTKC'
+MAX_ACTIVE_MEMBERS = 10
 
 
 def next_membership_number():
@@ -33,13 +34,29 @@ def next_membership_number():
     return f'{MEMBERSHIP_PREFIX}{highest + 1:03d}'
 
 
+def _check_member_rows(rows):
+    """Refuse names and phone numbers the screens already block, with a message.
+
+    Runs before anything is written, so a refused save changes nothing.
+    """
+    for m in rows:
+        name = (m.get('name') or '').strip()
+        label = name or 'A member'
+        if name and not Member.name_validator.regex.fullmatch(name):
+            raise ValidationError({'members': f'{label}: Name must contain only letters, dots, and spaces.'})
+        for field, field_label in (('phone_number', 'Phone number'), ('whatsapp_number', 'WhatsApp number')):
+            value = m.get(field)
+            if value and not Member.phone_validator.regex.fullmatch(str(value)):
+                raise ValidationError({'members': f'{label}: {field_label} must be exactly 10 digits.'})
+
+
 def _norm_member(m):
     return {
         'member_id': m.get('member_id'),
         'sl_no': m.get('sl_no'),
         'name': (m.get('name') or '').strip(),
         'relationship_id': m.get('relationship_id'),
-        'gender': m.get('gender'),
+        'gender': m.get('gender') or None,
         'dob': m.get('dob'),
         'dow': m.get('dow'),
         'occupation': m.get('occupation'),
@@ -66,7 +83,7 @@ def _norm_member(m):
         'transfer_reason': m.get('transfer_reason'),
         'transfer_reference_no': m.get('transfer_reference_no'),
         'transfer_in_document_url': m.get('transfer_in_document_url'),
-        'transfer_out_document_url': m.get('transfer_out_document_url'),
+        'transfer_out_document_url': m.get('transfer_out_document_url') or None,
     }
 
 
@@ -161,31 +178,52 @@ class FamilyViewSet(viewsets.ModelViewSet):
         return Response(FamilySerializer(family, context=self.get_serializer_context()).data)
 
     def _sync_members(self, family, members):
-        from .models import Member
-        keep_ids = []
-        sl_no = 0
-        for m in members:
-            if m.get('is_deleted'):
-                continue
-            sl_no += 1
-            data = _norm_member(m)
-            data['sl_no'] = sl_no
-            member_id = m.get('member_id')
-            if member_id:
-                Member.objects.filter(pk=member_id, family=family).update(**{
-                    k: v for k, v in data.items() if k != 'member_id'
-                })
-                keep_ids.append(member_id)
-            else:
-                obj = Member.objects.create(family=family, **data)
-                keep_ids.append(obj.member_id)
-        if keep_ids:
-            Member.objects.filter(family=family).exclude(member_id__in=keep_ids).update(
-                is_deleted=True, deleted_at=timezone.now()
-            )
-        else:
-            Member.objects.filter(family=family).update(
-                is_deleted=True, deleted_at=timezone.now()
+        rows = [m for m in members if not m.get('is_deleted')]
+        _check_member_rows(rows)
+        current = Member.objects.filter(family=family)
+        had_head = current.active().filter(relationship__name__iexact=HEAD_OF_FAMILY).exists()
+
+        # Soft-delete first so removed members give up their slots. Former
+        # members are never in the payload and must not be swept up here.
+        kept_ids = [m['member_id'] for m in rows if m.get('member_id')]
+        current.active().exclude(member_id__in=kept_ids).update(
+            is_deleted=True, deleted_at=timezone.now()
+        )
+
+        try:
+            with transaction.atomic():
+                new_rows = []
+                for m in rows:
+                    data = _norm_member(m)
+                    member_id = data.pop('member_id')
+                    data.pop('sl_no')
+                    if member_id:
+                        current.filter(pk=member_id).update(**data)
+                    else:
+                        new_rows.append(data)
+
+                taken = set(current.active().values_list('sl_no', flat=True))
+                free = [sl for sl in range(1, MAX_ACTIVE_MEMBERS + 1) if sl not in taken]
+                if len(new_rows) > len(free):
+                    raise ValidationError(
+                        {'members': f'A family can have at most {MAX_ACTIVE_MEMBERS} active members.'}
+                    )
+                for data, sl_no in zip(new_rows, free):
+                    Member.objects.create(family=family, sl_no=sl_no, **data)
+        except IntegrityError:
+            raise ValidationError({
+                'members': 'Could not save members. Expired or transferred-out members need a '
+                           'membership end date, and transferred members need a church name '
+                           'and transfer date.'
+            })
+
+        remaining = current.active()
+        if had_head and remaining.exists() and not remaining.filter(
+            relationship__name__iexact=HEAD_OF_FAMILY
+        ).exists():
+            raise ValidationError(
+                {'members': 'This family would be left without a Head of the Family. '
+                            'Choose a new head before saving.'}
             )
 
     def _sync_documents(self, family, documents):
