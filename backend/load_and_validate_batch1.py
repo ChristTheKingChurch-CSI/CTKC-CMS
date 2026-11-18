@@ -4,6 +4,12 @@ Batch 1 Data Loader & Validator
 1. Seeds lookup tables (relationship_types, document_types, contribution_categories)
 2. Loads data_load_batch1.sql via raw SQL execution
 3. Validates all AGENTS.md business rules and reports issues
+
+ONE-TIME USE on an empty database. Step 2 empties the families and members
+tables, which also deletes every receipt, so the script refuses to run on a
+database that already holds any of them, and needs an explicit flag:
+
+    python load_and_validate_batch1.py --i-understand-this-deletes-everything
 """
 
 import os
@@ -15,6 +21,24 @@ django.setup()
 
 from django.db import connection
 from membership.models import RelationshipType, DocumentType, Family, Member
+from finance.models import Receipt
+
+CONFIRM_FLAG = '--i-understand-this-deletes-everything'
+
+# ── Guard: never run over real data ──────────────────────────────────────────
+_existing = {
+    'families': Family.objects.count(),
+    'members': Member.objects.count(),
+    'receipts': Receipt.objects.count(),
+}
+if any(_existing.values()):
+    print(f"REFUSING TO RUN: this database already holds {_existing}.")
+    print("This script deletes all families, members and receipts. Use it only on an empty database.")
+    sys.exit(1)
+if CONFIRM_FLAG not in sys.argv[1:]:
+    print("This script is for the one-time Batch 1 load into an EMPTY database.")
+    print(f"If that is what you want, run it again with: {CONFIRM_FLAG}")
+    sys.exit(1)
 
 # ── Symbols (ASCII-safe for Windows terminal) ────────────────────────────────
 OK   = "[OK] "

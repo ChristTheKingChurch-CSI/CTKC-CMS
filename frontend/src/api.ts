@@ -90,6 +90,7 @@ export type Family = {
   deleted_at?: string | null
   deleted_by?: string | null
   members: Member[]
+  former_members?: Member[]
   documents: FamilyDocument[]
   head_of_family_name: string | null
   member_count?: number
@@ -115,6 +116,68 @@ export type Receipt = {
   receipt_date: string
   total_amount: number
   line_items: ReceiptLineItem[]
+  payment_mode: string | null
+  remarks: string | null
+  period_from: string | null
+  period_to: string | null
+  payment_timing: string | null
+  is_cancelled: boolean
+  cancelled_at: string | null
+  cancelled_by: string | null
+  cancellation_reason: string | null
+}
+
+export type ReceiptFilters = {
+  q?: string
+  date_from?: string
+  date_to?: string
+  treasurer?: number
+  payment_mode?: string
+  category?: number
+  /** Subscription month, YYYY-MM. */
+  month?: string
+  include_cancelled?: boolean
+}
+
+export type ReceiptSummary = {
+  count: number
+  total_amount: string
+  cancelled_not_counted: number
+}
+
+function receiptQuery(filters: ReceiptFilters | MemberFilters = {}): string {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== '' && value !== false) params.set(key, String(value))
+  }
+  const text = params.toString()
+  return text ? `?${text}` : ''
+}
+
+export type Celebration = 'birthday' | 'anniversary'
+
+/** One row of GET /api/members (the Members page). */
+export type DirectoryMember = {
+  member_id: number
+  name: string
+  relationship_name: string
+  gender: string | null
+  dob: string | null
+  dow: string | null
+  family_id: number
+  membership_number: string | null
+  head_of_family_name: string | null
+  /** The day the birthday or anniversary falls on in the chosen week. */
+  occasion_date: string | null
+  /** Age turning, or years married, on that day. */
+  years: number | null
+}
+
+export type MemberFilters = {
+  search?: string
+  celebration?: Celebration
+  /** Any day in the week (YYYY-MM-DD); the server uses that week's Monday. */
+  week_start?: string
 }
 
 export type AuthUser = {
@@ -176,6 +239,20 @@ export function fileUrl(path: string | null | undefined): string | null {
   return `${API_ORIGIN}${path}`
 }
 
+/** Flatten a DRF error body into the plain messages it contains. */
+function errorMessages(body: unknown): string[] {
+  if (typeof body === 'string') return [body]
+  if (Array.isArray(body)) return body.flatMap(errorMessages)
+  if (body && typeof body === 'object') return Object.values(body).flatMap(errorMessages)
+  return []
+}
+
+/** The readable part of an API error, without the ``API 400:`` prefix. */
+export function apiErrorText(error: unknown): string {
+  const text = error instanceof Error ? error.message : String(error)
+  return text.replace(/^API \d+: /, '')
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...init,
@@ -191,8 +268,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     if (res.status === 401 && path !== '/auth/login') handleUnauthorized()
     let detail = res.statusText
     try {
-      const body = await res.json()
-      detail = typeof body === 'string' ? body : JSON.stringify(body)
+      const messages = errorMessages(await res.json())
+      if (messages.length > 0) detail = messages.join(' ')
     } catch { /* ignore */ }
     throw new Error(`API ${res.status}: ${detail}`)
   }
@@ -261,14 +338,23 @@ export const api = {
   restoreTreasurer: (id: number) =>
     request<Treasurer>(`/treasurers/${id}/restore`, { method: 'POST' }),
 
-  listReceipts: () => request<Receipt[]>('/receipts'),
+  listMembers: (filters?: MemberFilters) => request<DirectoryMember[]>(`/members${receiptQuery(filters)}`),
+
+  listReceipts: (filters?: ReceiptFilters) => request<Receipt[]>(`/receipts${receiptQuery(filters)}`),
+  receiptSummary: (filters?: ReceiptFilters) =>
+    request<ReceiptSummary>(`/receipts/summary${receiptQuery(filters)}`),
   getReceipt: (id: number) => request<Receipt>(`/receipts/${id}`),
   createReceipt: (payload: {
     family_id: number
     treasurer_id: number
-    receipt_date: string
+    payment_mode: string
+    remarks: string | null
+    period_from: string | null
+    period_to: string | null
     line_items: { category_id: number; amount: number }[]
   }) => request<Receipt>('/receipts', { method: 'POST', body: JSON.stringify(payload) }),
+  cancelReceipt: (id: number, reason: string) =>
+    request<Receipt>(`/receipts/${id}/cancel`, { method: 'POST', body: JSON.stringify({ reason }) }),
 }
 
 export function headOfFamilyName(family: Family): string {

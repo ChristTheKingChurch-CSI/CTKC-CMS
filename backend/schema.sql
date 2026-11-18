@@ -106,7 +106,6 @@ CREATE TABLE members (
     created_by                                      VARCHAR(50),
     updated_by                                       VARCHAR(50),
 
-    UNIQUE (family_id, sl_no),
     CHECK (transfer_status = 'None'
            OR (transfer_church_name IS NOT NULL AND transfer_date IS NOT NULL)),
     CHECK ((NOT is_expired AND transfer_status <> 'Transferred Out')
@@ -136,8 +135,24 @@ CREATE TABLE receipts (
     treasurer_id     INTEGER NOT NULL REFERENCES treasurers(treasurer_id),
     receipt_date      DATE NOT NULL,
     total_amount       DECIMAL(10,2) NOT NULL,
+    payment_mode        VARCHAR(20),
+    remarks              VARCHAR(200),
+    period_from           DATE,
+    period_to              DATE,
+    -- Copied at issue so a reprint never changes when the family or treasurer does.
+    head_of_family_name     VARCHAR(50),
+    address                  VARCHAR(500),
+    treasurer_name            VARCHAR(50),
+    signature_url              VARCHAR(255),
+    is_cancelled                BOOLEAN NOT NULL DEFAULT FALSE,
+    cancelled_at                 TIMESTAMP,
+    cancelled_by                  VARCHAR(50),
+    cancellation_reason            VARCHAR(200),
     created_at            TIMESTAMP NOT NULL DEFAULT now(),
-    created_by             VARCHAR(50)
+    created_by             VARCHAR(50),
+
+    CONSTRAINT chk_receipt_period CHECK ((period_from IS NULL AND period_to IS NULL) OR period_from <= period_to),
+    CONSTRAINT chk_receipt_cancel_reason CHECK (NOT is_cancelled OR cancellation_reason IS NOT NULL)
 );
 
 CREATE TABLE receipt_line_items (
@@ -148,6 +163,10 @@ CREATE TABLE receipt_line_items (
 );
 
 -- ============ Indexes for common lookups ============
+-- Removed and transferred-out members keep their row but give up the slot.
+CREATE UNIQUE INDEX unique_family_sl_no ON members(family_id, sl_no)
+    WHERE NOT is_deleted
+      AND (transfer_status <> 'Transferred Out' OR transfer_out_document_url IS NULL);
 CREATE INDEX idx_members_family_id ON members(family_id);
 CREATE INDEX idx_family_documents_family_id ON family_documents(family_id);
 CREATE INDEX idx_receipts_family_id ON receipts(family_id);

@@ -27,6 +27,13 @@ class Treasurer(models.Model):
 
 
 class Receipt(models.Model):
+    PAYMENT_MODE_CHOICES = [
+        ('Cash', 'Cash'),
+        ('UPI / QR', 'UPI / QR'),
+        ('Cheque', 'Cheque'),
+        ('Bank Transfer', 'Bank Transfer'),
+    ]
+
     receipt_id = models.AutoField(primary_key=True)
     receipt_number = models.CharField(max_length=20, unique=True)
     family = models.ForeignKey(
@@ -43,11 +50,36 @@ class Receipt(models.Model):
     )
     receipt_date = models.DateField()
     total_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    # Blank on receipts issued before these were recorded: never back-filled with a guess.
+    payment_mode = models.CharField(max_length=20, choices=PAYMENT_MODE_CHOICES, null=True, blank=True)
+    remarks = models.CharField(max_length=200, null=True, blank=True)
+    period_from = models.DateField(null=True, blank=True)
+    period_to = models.DateField(null=True, blank=True)
+    # Copied at issue so a reprint never changes when the family or treasurer does.
+    head_of_family_name = models.CharField(max_length=50, null=True, blank=True)
+    address = models.CharField(max_length=500, null=True, blank=True)
+    treasurer_name = models.CharField(max_length=50, null=True, blank=True)
+    signature_url = models.CharField(max_length=255, null=True, blank=True)
+    is_cancelled = models.BooleanField(default=False)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancelled_by = models.CharField(max_length=50, null=True, blank=True)
+    cancellation_reason = models.CharField(max_length=200, null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
     created_by = models.CharField(max_length=50, null=True, blank=True)
 
     class Meta:
         db_table = 'receipts'
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(period_from__isnull=True, period_to__isnull=True)
+                | models.Q(period_from__lte=models.F('period_to')),
+                name='chk_receipt_period'
+            ),
+            models.CheckConstraint(
+                condition=models.Q(is_cancelled=False) | models.Q(cancellation_reason__isnull=False),
+                name='chk_receipt_cancel_reason'
+            ),
+        ]
         indexes = [
             models.Index(fields=['family'], name='idx_receipts_family_id')
         ]

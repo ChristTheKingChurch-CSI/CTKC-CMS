@@ -1,4 +1,4 @@
-import { Button, Popconfirm, Spin, Tabs, Tag, Tooltip, message } from 'antd'
+import { Button, Image, Popconfirm, Spin, Tabs, Tag, Tooltip, message } from 'antd'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import dayjs from 'dayjs'
@@ -27,27 +27,30 @@ function MemberRow({ member, editable }: { member: Member; editable?: boolean })
       <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 11, marginBottom: 4 }}>
         <div
           style={{
-            width: 42,
-            height: 42,
-            flex: '0 0 42px',
+            width: 84,
+            height: 84,
+            flex: '0 0 84px',
             display: 'grid',
             placeItems: 'center',
             overflow: 'hidden',
-            borderRadius: 13,
+            borderRadius: 20,
             background: '#e9eef6',
             color: '#1e2544',
             fontFamily: 'var(--font-display)',
-            fontSize: 12,
+            fontSize: 20,
             fontWeight: 700,
           }}
         >
           {photoUrl && !photoFailed ? (
-            <img
+            <Image
               src={photoUrl}
               alt={`${member.name} portrait`}
+              width={84}
+              height={84}
               loading="lazy"
               onError={() => setPhotoFailed(true)}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              style={{ objectFit: 'cover' }}
+              preview={{ mask: 'View' }}
             />
           ) : initials}
         </div>
@@ -83,7 +86,7 @@ function MemberRow({ member, editable }: { member: Member; editable?: boolean })
       )}
       {member.occupation && (
         <div style={{ fontSize: 12, color: 'var(--clr-on-surface-variant)', gridColumn: '1 / -1' }}>
-          <span style={{ fontWeight: 500, color: 'var(--clr-on-surface)' }}>Occupation / Worship:</span> {member.occupation}
+          <span style={{ fontWeight: 500, color: 'var(--clr-on-surface)' }}>Occupation:</span> {member.occupation}
         </div>
       )}
       {member.transfer_status && member.transfer_status !== 'None' && (
@@ -242,6 +245,7 @@ export function FamilyDetailPage() {
   const isArchived = Boolean(family.is_deleted)
   const documents = family.documents ?? []
   const members = family.members ?? []
+  const formerMembers = family.former_members ?? []
 
   return (
     <div className="page-shell">
@@ -387,6 +391,18 @@ export function FamilyDetailPage() {
                       ))}
                     </div>
                   </>
+                )}
+                {formerMembers.length > 0 && (
+                  <div style={{ marginTop: 16 }}>
+                    <div style={{ marginBottom: 12, fontSize: 12, color: 'var(--clr-on-surface-variant)' }}>
+                      Former members (transferred out)
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      {formerMembers.map((m) => (
+                        <MemberRow key={m.member_id ?? m.sl_no} member={m} />
+                      ))}
+                    </div>
+                  </div>
                 )}
               </div>
             ),

@@ -23,6 +23,7 @@ urlpatterns = [
     path('api/uploads', FileUploadView.as_view()),
     path('api/relationship-types', membership_views.RelationshipTypeList.as_view()),
     path('api/document-types', membership_views.DocumentTypeList.as_view()),
+    path('api/members', membership_views.MemberDirectoryView.as_view()),
     path('api/contribution-categories', finance_views.ContributionCategoryList.as_view()),
 ]
 

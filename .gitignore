@@ -1,5 +1,6 @@
 # Uploaded media (local disk storage)
 backend/media/
+backend/logs/
 
 # Python
 __pycache__/
@@ -22,6 +23,8 @@ frontend/coverage/
 backend/.env
 .env
 .env.*
+!.env.example
+!frontend/.env.production
 
 # Editor / OS
 .DS_Store
@@ -34,3 +37,7 @@ AGENTS.md
 .freebuff
 
 *.tsbuildinfo
+# Personal data of members: keep outside Git (copy to the church PC by USB)
+backend/data_load_batch1.sql
+backend/output.txt
+backend/load_results.txt

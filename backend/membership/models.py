@@ -2,6 +2,22 @@ from django.db import models
 from django.core.validators import RegexValidator
 from django.utils import timezone
 
+HEAD_OF_FAMILY = 'Head of the Family'
+
+# A member has left once the status AND the clearance document are both recorded.
+LEFT_BY_TRANSFER = models.Q(
+    transfer_status='Transferred Out',
+    transfer_out_document_url__isnull=False,
+)
+
+
+class MemberQuerySet(models.QuerySet):
+    def active(self):
+        return self.filter(is_deleted=False).exclude(LEFT_BY_TRANSFER)
+
+    def former(self):
+        return self.filter(LEFT_BY_TRANSFER, is_deleted=False)
+
 
 class RelationshipType(models.Model):
     relationship_id = models.AutoField(primary_key=True)
@@ -55,6 +71,11 @@ class Family(models.Model):
     def __str__(self):
         return f"Family {self.family_id} ({self.membership_number or 'Unapproved'})"
 
+    def head_member(self):
+        active = self.members.active()
+        head = active.filter(relationship__name__iexact=HEAD_OF_FAMILY).first()
+        return head or active.order_by('sl_no').first()
+
 
 class Member(models.Model):
     GENDER_CHOICES = [
@@ -88,6 +109,8 @@ class Member(models.Model):
         message='Phone number must be exactly 10 digits.'
     )
 
+    objects = MemberQuerySet.as_manager()
+
     member_id = models.AutoField(primary_key=True)
     family = models.ForeignKey(
         Family,
@@ -105,7 +128,7 @@ class Member(models.Model):
     )
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES, null=True, blank=True)
     dob = models.DateField(null=True, blank=True)
-    dow = models.DateField(null=True, blank=True)
+    dow = models.DateField(null=True, blank=True)  # Date of Wedding
     occupation = models.CharField(max_length=50, null=True, blank=True)
     baptism_place = models.CharField(max_length=50, null=True, blank=True)
     baptism_date = models.DateField(null=True, blank=True)
@@ -165,8 +188,13 @@ class Member(models.Model):
     class Meta:
         db_table = 'members'
         constraints = [
+            # Removed and transferred-out members keep their row but give up the slot.
             models.UniqueConstraint(
                 fields=['family', 'sl_no'],
+                condition=models.Q(is_deleted=False) & (
+                    ~models.Q(transfer_status='Transferred Out')
+                    | models.Q(transfer_out_document_url__isnull=True)
+                ),
                 name='unique_family_sl_no'
             ),
             models.CheckConstraint(
