@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -36,22 +38,25 @@ def _load_dotenv(path):
             os.environ.setdefault(key, value)
 
 
-_load_dotenv(BASE_DIR / '.env')
+# CTKC_ENV_FILE lets a server point at a settings file kept elsewhere.
+_load_dotenv(Path(os.environ.get('CTKC_ENV_FILE', BASE_DIR / '.env')))
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# Dev falls back to the original insecure key so local runs are unchanged;
-# production must supply SECRET_KEY via the environment.
-SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY',
-    'django-insecure--m=v)@y65-m5hegr77^1lx9y@zc(v+=89olsd!j&wqe+blrorb',
-)
+# Debug is off unless switched on, so a missing or mistyped settings file can
+# never expose debug pages on the live system.
+DEBUG = os.environ.get('DJANGO_DEBUG', 'false').strip().lower() in ('1', 'true', 'yes', 'on')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', 'true').strip().lower() in ('1', 'true', 'yes', 'on')
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '').strip()
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            'DJANGO_SECRET_KEY must be set in backend/.env (or the environment) when DJANGO_DEBUG is off.'
+        )
+    # Development only: a throwaway key so a laptop runs without setup.
+    SECRET_KEY = 'django-insecure-development-only-key-not-for-the-live-system'
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -130,14 +135,15 @@ REST_FRAMEWORK = {
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+# Defaults suit a development laptop; the live system sets these in backend/.env.
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'cms',
-        'USER': 'postgres',
-        'PASSWORD': 'postgres',
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'NAME': os.environ.get('DB_NAME', 'cms'),
+        'USER': os.environ.get('DB_USER', 'postgres'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', 'postgres'),
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
     }
 }
 
@@ -182,7 +188,7 @@ STATIC_URL = 'static/'
 # photos, transfer documents, treasurer signatures).
 # Files live on local disk; the DB stores the relative path only.
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = Path(os.environ.get('CTKC_MEDIA_ROOT', BASE_DIR / 'media'))
 
 # Upload guardrails for /api/uploads
 MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024
@@ -194,5 +200,39 @@ MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    },
+}
+
+
+# Logging
+# With debug off Django records errors nowhere by default, so write them to a
+# rotating file (and to the console the server was started from).
+LOG_DIR = Path(os.environ.get('CTKC_LOG_DIR', BASE_DIR / 'logs'))
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'plain': {'format': '{asctime} {levelname} {name}: {message}', 'style': '{'},
+    },
+    'handlers': {
+        'error_file': {
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': str(LOG_DIR / 'django-errors.log'),
+            'maxBytes': 5 * 1024 * 1024,
+            'backupCount': 5,
+            'encoding': 'utf-8',
+            'level': 'ERROR',
+            'formatter': 'plain',
+        },
+        'console': {
+            'class': 'logging.StreamHandler',
+            'level': 'ERROR',
+            'formatter': 'plain',
+        },
+    },
+    'loggers': {
+        'django': {'handlers': ['error_file', 'console'], 'level': 'INFO', 'propagate': False},
     },
 }

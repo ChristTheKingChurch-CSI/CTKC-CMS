@@ -1,6 +1,8 @@
+from datetime import date
+
 from rest_framework import serializers
 
-from .models import Family, FamilyDocument, Member, RelationshipType, DocumentType
+from .models import HEAD_OF_FAMILY, DocumentType, Family, FamilyDocument, Member, RelationshipType
 
 
 class RelationshipTypeSerializer(serializers.ModelSerializer):
@@ -97,6 +99,12 @@ class FamilySerializer(serializers.ModelSerializer):
         read_only_fields = ['created_at', 'updated_at', 'is_deleted', 'deleted_at', 'deleted_by']
 
     def validate(self, attrs):
+        # Approval is permanent once given: the membership number may already be
+        # printed on a card, so an ordinary save can never take it away.
+        if self.instance is not None and self.instance.is_approved and attrs.get('is_approved') is False:
+            raise serializers.ValidationError(
+                {'is_approved': 'This family is already approved, and approval cannot be removed by editing.'}
+            )
         approved = attrs.get('is_approved', self.instance.is_approved if self.instance else False)
         document = attrs.get(
             'approval_document_url', self.instance.approval_document_url if self.instance else None
@@ -115,21 +123,91 @@ class FamilySerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('Family address is required.')
         return value
 
+    # The family list loads every family's members and documents in two
+    # prefetch queries. These helpers sort and filter that prefetched data in
+    # Python (matching Member.objects.active() / .former()), so listing
+    # families costs a fixed number of queries however many there are. If the
+    # data wasn't prefetched they fall back to ordinary queries.
+
+    @staticmethod
+    def _prefetched(obj, name):
+        return name in getattr(obj, '_prefetched_objects_cache', {})
+
+    @staticmethod
+    def _left_by_transfer(member):
+        return member.transfer_status == 'Transferred Out' and member.transfer_out_document_url is not None
+
+    def _active_members(self, obj):
+        if not self._prefetched(obj, 'members'):
+            return list(obj.members.active().order_by('sl_no'))
+        return sorted(
+            (m for m in obj.members.all() if not m.is_deleted and not self._left_by_transfer(m)),
+            key=lambda m: m.sl_no,
+        )
+
     def get_members(self, obj):
-        qs = obj.members.active().order_by('sl_no')
-        return MemberSerializer(qs, many=True, context=self.context).data
+        return MemberSerializer(self._active_members(obj), many=True, context=self.context).data
 
     def get_former_members(self, obj):
-        qs = obj.members.former().order_by('transfer_date', 'member_id')
-        return MemberSerializer(qs, many=True, context=self.context).data
+        if not self._prefetched(obj, 'members'):
+            former = obj.members.former().order_by('transfer_date', 'member_id')
+        else:
+            former = sorted(
+                (m for m in obj.members.all() if not m.is_deleted and self._left_by_transfer(m)),
+                # NULL transfer dates sort last, as in PostgreSQL's ascending order.
+                key=lambda m: (m.transfer_date is None, m.transfer_date or date.min, m.member_id),
+            )
+        return MemberSerializer(former, many=True, context=self.context).data
 
     def get_documents(self, obj):
-        qs = obj.documents.filter(is_deleted=False).order_by('document_id')
-        return FamilyDocumentSerializer(qs, many=True, context=self.context).data
+        if not self._prefetched(obj, 'documents'):
+            documents = obj.documents.filter(is_deleted=False).order_by('document_id')
+        else:
+            documents = sorted((d for d in obj.documents.all() if not d.is_deleted), key=lambda d: d.document_id)
+        return FamilyDocumentSerializer(documents, many=True, context=self.context).data
 
     def get_head_of_family_name(self, obj):
-        head = obj.head_member()
-        return head.name if head else None
+        # Same rule as Family.head_member(): the active Head of the Family
+        # (lowest member_id if several), else the active member with the lowest SL.
+        active = self._active_members(obj)
+        heads = [m for m in active if m.relationship.name.lower() == HEAD_OF_FAMILY.lower()]
+        if heads:
+            return min(heads, key=lambda m: m.member_id).name
+        return active[0].name if active else None
 
     def get_member_count(self, obj):
-        return obj.members.active().count()
+        return len(self._active_members(obj))
+
+
+class MemberDirectorySerializer(serializers.Serializer):
+    """One row of the Members page: a member with their family, and, when
+    filtering by birthday or anniversary, the day it falls on that week."""
+    member_id = serializers.IntegerField()
+    name = serializers.CharField()
+    relationship_name = serializers.CharField(source='relationship.name')
+    gender = serializers.CharField(allow_null=True)
+    dob = serializers.DateField(allow_null=True)
+    dow = serializers.DateField(allow_null=True)
+    family_id = serializers.IntegerField()
+    membership_number = serializers.CharField(source='family.membership_number', allow_null=True)
+    head_of_family_name = serializers.SerializerMethodField()
+    occasion_date = serializers.SerializerMethodField()
+    years = serializers.SerializerMethodField()
+
+    def get_head_of_family_name(self, obj):
+        heads = self.context.setdefault('heads', {})
+        if obj.family_id not in heads:
+            head = obj.family.head_member()
+            heads[obj.family_id] = head.name if head else None
+        return heads[obj.family_id]
+
+    def _occasion(self, obj):
+        return self.context.get('occasions', {}).get(obj.member_id)
+
+    def get_occasion_date(self, obj):
+        occasion = self._occasion(obj)
+        return occasion[0].isoformat() if occasion else None
+
+    def get_years(self, obj):
+        occasion = self._occasion(obj)
+        return occasion[1] if occasion else None

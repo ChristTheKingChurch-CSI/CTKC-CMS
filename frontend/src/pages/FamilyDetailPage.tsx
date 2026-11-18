@@ -1,4 +1,4 @@
-import { Button, Popconfirm, Spin, Tabs, Tag, Tooltip, message } from 'antd'
+import { Button, Image, Popconfirm, Spin, Tabs, Tag, Tooltip, message } from 'antd'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import dayjs from 'dayjs'
@@ -27,27 +27,30 @@ function MemberRow({ member, editable }: { member: Member; editable?: boolean })
       <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 11, marginBottom: 4 }}>
         <div
           style={{
-            width: 42,
-            height: 42,
-            flex: '0 0 42px',
+            width: 84,
+            height: 84,
+            flex: '0 0 84px',
             display: 'grid',
             placeItems: 'center',
             overflow: 'hidden',
-            borderRadius: 13,
+            borderRadius: 20,
             background: '#e9eef6',
             color: '#1e2544',
             fontFamily: 'var(--font-display)',
-            fontSize: 12,
+            fontSize: 20,
             fontWeight: 700,
           }}
         >
           {photoUrl && !photoFailed ? (
-            <img
+            <Image
               src={photoUrl}
               alt={`${member.name} portrait`}
+              width={84}
+              height={84}
               loading="lazy"
               onError={() => setPhotoFailed(true)}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              style={{ objectFit: 'cover' }}
+              preview={{ mask: 'View' }}
             />
           ) : initials}
         </div>

@@ -106,6 +106,8 @@ class ReceiptViewSet(
 
     @action(detail=True, methods=['post'])
     def cancel(self, request, pk=None):
+        if not str(pk).isdigit():
+            raise NotFound()
         reason = str(request.data.get('reason') or '').strip()
         if not reason:
             raise ValidationError({'reason': 'Enter the reason for cancelling this receipt.'})

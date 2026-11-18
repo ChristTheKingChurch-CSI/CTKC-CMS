@@ -1,7 +1,11 @@
+from datetime import date
+from unittest import mock
+
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APIClient
 
+from .celebrations import occasion_in_week, week_monday, years_at
 from .models import Family, Member, RelationshipType
 
 CLEARANCE = '/media/transfers/clearance.pdf'
@@ -12,9 +16,9 @@ class FamilyTestCase(TestCase):
         user = get_user_model().objects.create_user('office', password='x')
         self.client = APIClient()
         self.client.force_authenticate(user)
-        self.head_type = RelationshipType.objects.create(name='Head of the Family')
-        self.wife_type = RelationshipType.objects.create(name='Wife')
-        self.son_type = RelationshipType.objects.create(name='Son')
+        self.head_type = RelationshipType.objects.get_or_create(name='Head of the Family')[0]
+        self.wife_type = RelationshipType.objects.get_or_create(name='Wife')[0]
+        self.son_type = RelationshipType.objects.get_or_create(name='Son')[0]
         self.family = Family.objects.create(address='1 Church Road')
         self.head = self.add_member(1, 'Aaron', self.head_type)
         self.wife = self.add_member(2, 'Kamalam', self.wife_type)
@@ -37,7 +41,7 @@ class FamilyTestCase(TestCase):
         return data
 
     def new_row(self, name='Newcomer', **overrides):
-        data = {'name': name, 'relationship_id': self.son_type.relationship_id, 'membership_start_year': 2020}
+        data = {'name': name, 'relationship_id': self.son_type.relationship_id, 'membership_start_year': 2020, 'gender': 'Male'}
         data.update(overrides)
         return data
 
@@ -300,3 +304,235 @@ class ServerSideValidationTests(FamilyTestCase):
                 format='json',
             )
             self.assertEqual(response.status_code, 201, (value, response.data))
+
+
+class LookupListTests(TestCase):
+    """A fresh database must have the lookup lists from migrations alone."""
+
+    def test_relationship_types_exist(self):
+        self.assertEqual(
+            set(RelationshipType.objects.values_list('name', flat=True)),
+            {'Head of the Family', 'Husband', 'Wife', 'Son', 'Daughter', 'Son-in-law', 'Daughter-in-law',
+             'Grandson', 'Granddaughter', 'Father', 'Mother', 'Brother', 'Sister', 'Guardian'},
+        )
+
+    def test_document_types_exist(self):
+        from .models import DocumentType
+        self.assertEqual(
+            set(DocumentType.objects.values_list('name', flat=True)),
+            {'Membership Certificate', 'Baptism Certificate', 'Confirmation Certificate',
+             'Transfer Certificate', 'General Letter', 'Other'},
+        )
+
+
+class ApprovalStaysTests(FamilyTestCase):
+    def setUp(self):
+        super().setUp()
+        Family.objects.filter(pk=self.family.pk).update(
+            is_approved=True, approval_document_url='/media/approvals/a.pdf', membership_number='CTKC001',
+        )
+
+    def test_an_approved_family_cannot_be_unapproved_by_a_save(self):
+        response = self.client.patch(f'/api/families/{self.family.family_id}', {'is_approved': False}, format='json')
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('is_approved', response.data)
+        self.family.refresh_from_db()
+        self.assertTrue(self.family.is_approved)
+        self.assertEqual(self.family.approval_document_url, '/media/approvals/a.pdf')
+
+    def test_the_approval_document_can_be_replaced(self):
+        response = self.client.patch(
+            f'/api/families/{self.family.family_id}', {'approval_document_url': '/media/approvals/b.pdf'}, format='json'
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['membership_number'], 'CTKC001')
+
+    def test_saving_an_approved_family_as_approved_is_fine(self):
+        response = self.client.patch(
+            f'/api/families/{self.family.family_id}', {'is_approved': True, 'any_other_info': 'x'}, format='json'
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+
+
+class NewVersusExistingMemberTests(FamilyTestCase):
+    """Existing records stay editable with gaps; new members follow the strict rules."""
+
+    def test_a_new_member_needs_a_gender(self):
+        response = self.save([self.row(self.head), self.row(self.wife), self.row(self.son),
+                              self.new_row('Nogender', gender=None)])
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('gender', str(response.data).lower())
+        self.assertFalse(Member.objects.filter(name='Nogender').exists())
+
+    def test_a_new_family_needs_a_gender_for_every_member(self):
+        response = self.client.post(
+            '/api/families', {'address': '5 Road', 'members': [self.new_row('Nogender', gender='')]}, format='json'
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Family.objects.filter(address='5 Road').exists())
+
+    def test_an_existing_member_without_a_gender_still_saves(self):
+        Member.objects.filter(pk=self.wife.pk).update(gender=None)
+        data = self.saved([self.row(self.head), self.row(self.wife, phone_number='9876543210'), self.row(self.son)])
+        wife = next(m for m in data['members'] if m['name'] == 'Kamalam')
+        self.assertEqual((wife['gender'], wife['phone_number']), (None, '9876543210'))
+
+    def test_every_member_needs_a_name(self):
+        response = self.save([self.row(self.head), self.row(self.wife, name='  '), self.row(self.son)])
+        self.assertEqual(response.status_code, 400)
+        self.wife.refresh_from_db()
+        self.assertEqual(self.wife.name, 'Kamalam')
+
+    def test_every_member_needs_a_relationship(self):
+        response = self.save([self.row(self.head), self.row(self.wife, relationship_id=None), self.row(self.son)])
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('relationship', str(response.data).lower())
+
+
+class CelebrationMathTests(SimpleTestCase):
+    def test_week_monday(self):
+        self.assertEqual(week_monday(date(2026, 11, 18)), date(2026, 11, 16))
+        self.assertEqual(week_monday(date(2026, 11, 16)), date(2026, 11, 16))
+
+    def test_occasion_inside_week(self):
+        self.assertEqual(occasion_in_week(date(1990, 11, 19), date(2026, 11, 16)), date(2026, 11, 19))
+
+    def test_occasion_outside_week(self):
+        self.assertIsNone(occasion_in_week(date(1990, 11, 24), date(2026, 11, 16)))
+
+    def test_week_crossing_new_year(self):
+        self.assertEqual(occasion_in_week(date(1980, 1, 2), date(2025, 12, 29)), date(2026, 1, 2))
+        self.assertEqual(occasion_in_week(date(1980, 12, 30), date(2025, 12, 29)), date(2025, 12, 30))
+
+    def test_feb_29_non_leap(self):
+        self.assertEqual(occasion_in_week(date(2000, 2, 29), date(2026, 2, 23)), date(2026, 2, 28))
+
+    def test_feb_29_leap(self):
+        self.assertEqual(occasion_in_week(date(2000, 2, 29), date(2028, 2, 28)), date(2028, 2, 29))
+
+    def test_feb_28_leap_not_doubled(self):
+        self.assertEqual(occasion_in_week(date(2001, 2, 28), date(2028, 2, 28)), date(2028, 2, 28))
+
+    def test_years_at(self):
+        self.assertEqual(years_at(date(1990, 11, 19), date(2026, 11, 19)), 36)
+
+
+@mock.patch('membership.views.timezone.localdate', return_value=date(2026, 11, 18))
+class MemberDirectoryTests(FamilyTestCase):
+    def setUp(self):
+        super().setUp()
+        Member.objects.filter(pk=self.head.pk).update(dob=date(1990, 11, 19))
+        Member.objects.filter(pk=self.wife.pk).update(dow=date(2000, 11, 21))
+        Member.objects.filter(pk=self.son.pk).update(dob=date(2010, 5, 5))
+
+    def get(self, query=''):
+        return self.client.get(f'/api/members{query}')
+
+    def names(self, response):
+        self.assertEqual(response.status_code, 200, getattr(response, 'data', None))
+        return [row['name'] for row in response.data]
+
+    def test_lists_active_members_only(self, _today):
+        Member.objects.filter(pk=self.add_member(4, 'Departed', self.son_type).pk).update(dod=date(2020, 1, 1))
+        Member.objects.filter(pk=self.add_member(5, 'Lapsed', self.son_type).pk).update(is_expired=True, membership_end_date=date(2020, 1, 1))
+        Member.objects.filter(pk=self.add_member(6, 'Moved', self.son_type).pk).update(
+            transfer_status='Transferred Out', transfer_church_name='St Marks', transfer_date=date(2026, 10, 1),
+            membership_end_date=date(2026, 10, 1), transfer_out_document_url=CLEARANCE)
+        Member.objects.filter(pk=self.add_member(7, 'Removed', self.son_type).pk).update(is_deleted=True)
+        gone = Family.objects.create(address='2 Old Road', is_deleted=True)
+        Member.objects.create(family=gone, sl_no=1, name='Archived', relationship=self.head_type, membership_start_year=2000)
+        self.assertEqual(sorted(self.names(self.get())), ['Aaron', 'Kamalam', 'Prince'])
+
+    def test_search_by_name(self, _today):
+        self.assertEqual(self.names(self.get('?search=kam')), ['Kamalam'])
+
+    def test_birthdays_this_week_default(self, _today):
+        response = self.get('?celebration=birthday')
+        self.assertEqual(self.names(response), ['Aaron'])
+        self.assertEqual(response.data[0]['occasion_date'], '2026-11-19')
+        self.assertEqual(response.data[0]['years'], 36)
+        self.assertEqual(response['X-Week-Start'], '2026-11-16')
+
+    def test_anniversaries_week(self, _today):
+        response = self.get('?celebration=anniversary&week_start=2026-11-16')
+        self.assertEqual(self.names(response), ['Kamalam'])
+        self.assertEqual(response.data[0]['years'], 26)
+
+    def test_week_start_snaps_to_monday(self, _today):
+        response = self.get('?celebration=birthday&week_start=2026-11-20')
+        self.assertEqual(response['X-Week-Start'], '2026-11-16')
+
+    def test_bad_params(self, _today):
+        self.assertEqual(self.get('?celebration=birthday&week_start=abc').status_code, 400)
+        self.assertEqual(self.get('?celebration=xmas').status_code, 400)
+
+    def test_sorted_by_occasion(self, _today):
+        Member.objects.filter(pk=self.add_member(4, 'Early', self.son_type).pk).update(dob=date(1995, 11, 17))
+        self.assertEqual(self.names(self.get('?celebration=birthday')), ['Early', 'Aaron'])
+
+    def test_family_fields(self, _today):
+        row = next(r for r in self.get().data if r['name'] == 'Prince')
+        self.assertEqual(row['family_id'], self.family.family_id)
+        self.assertEqual(row['head_of_family_name'], 'Aaron')
+        self.assertIsNone(row['membership_number'])
+        self.assertIsNone(row['occasion_date'])
+
+    def test_requires_login(self, _today):
+        self.assertEqual(APIClient().get('/api/members').status_code, 401)
+
+
+class ReviewFixTests(FamilyTestCase):
+    def add_family(self, n):
+        family = Family.objects.create(address=f'{n} Extra Street')
+        Member.objects.create(family=family, sl_no=1, name='Head', relationship=self.head_type, membership_start_year=2000)
+        Member.objects.create(family=family, sl_no=2, name='Spouse', relationship=self.wife_type, membership_start_year=2000)
+        Member.objects.create(
+            family=family, sl_no=3, name='Left', relationship=self.son_type, membership_start_year=2000,
+            transfer_status='Transferred Out', transfer_church_name='St Marks', transfer_date='2026-10-01',
+            membership_end_date='2026-10-01', transfer_out_document_url=CLEARANCE,
+        )
+        return family
+
+    def list_queries(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get('/api/families')
+        self.assertEqual(response.status_code, 200)
+        return len(queries), response.data
+
+    def test_family_list_queries_do_not_grow_with_families(self):
+        for n in range(3):
+            self.add_family(n)
+        few, _ = self.list_queries()
+        for n in range(3, 10):
+            self.add_family(n)
+        many, data = self.list_queries()
+        self.assertEqual(few, many)
+        extra = next(f for f in data if f['address'] == '5 Extra Street')
+        self.assertEqual([m['name'] for m in extra['members']], ['Head', 'Spouse'])
+        self.assertEqual([m['name'] for m in extra['former_members']], ['Left'])
+        self.assertEqual(extra['head_of_family_name'], 'Head')
+        self.assertEqual(extra['member_count'], 2)
+
+    def test_editing_a_member_removed_elsewhere_is_refused(self):
+        Member.objects.filter(pk=self.son.pk).update(is_deleted=True)
+        response = self.save([self.row(self.head), self.row(self.wife), self.row(self.son, occupation='Pilot')])
+        self.assertEqual(response.status_code, 400, response.data)
+        self.assertIn('reload', str(response.data['members']).lower())
+
+    def test_member_from_another_family_is_refused(self):
+        other = self.add_family(99)
+        stranger = other.members.get(name='Spouse')
+        response = self.save([self.row(self.head), self.row(self.wife), self.row(self.son), self.row(stranger)])
+        self.assertEqual(response.status_code, 400, response.data)
+        self.assertEqual(Member.objects.get(pk=stranger.pk).family_id, other.family_id)
+
+    def test_too_long_value_is_refused_not_crashed(self):
+        response = self.save([self.row(self.head), self.row(self.wife), self.row(self.son, occupation='x' * 51)])
+        self.assertEqual(response.status_code, 400, response.data)
+        self.assertEqual(Member.objects.get(pk=self.son.pk).occupation, None)
+
+    def test_too_long_name_is_refused(self):
+        response = self.save([self.row(self.head), self.row(self.wife), self.row(self.son, name='A' * 51)])
+        self.assertEqual(response.status_code, 400, response.data)

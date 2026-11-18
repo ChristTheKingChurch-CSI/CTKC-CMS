@@ -145,13 +145,39 @@ export type ReceiptSummary = {
   cancelled_not_counted: number
 }
 
-function receiptQuery(filters: ReceiptFilters = {}): string {
+function receiptQuery(filters: ReceiptFilters | MemberFilters = {}): string {
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(filters)) {
     if (value !== undefined && value !== '' && value !== false) params.set(key, String(value))
   }
   const text = params.toString()
   return text ? `?${text}` : ''
+}
+
+export type Celebration = 'birthday' | 'anniversary'
+
+/** One row of GET /api/members (the Members page). */
+export type DirectoryMember = {
+  member_id: number
+  name: string
+  relationship_name: string
+  gender: string | null
+  dob: string | null
+  dow: string | null
+  family_id: number
+  membership_number: string | null
+  head_of_family_name: string | null
+  /** The day the birthday or anniversary falls on in the chosen week. */
+  occasion_date: string | null
+  /** Age turning, or years married, on that day. */
+  years: number | null
+}
+
+export type MemberFilters = {
+  search?: string
+  celebration?: Celebration
+  /** Any day in the week (YYYY-MM-DD); the server uses that week's Monday. */
+  week_start?: string
 }
 
 export type AuthUser = {
@@ -311,6 +337,8 @@ export const api = {
   archiveTreasurer: (id: number) => request<void>(`/treasurers/${id}`, { method: 'DELETE' }),
   restoreTreasurer: (id: number) =>
     request<Treasurer>(`/treasurers/${id}/restore`, { method: 'POST' }),
+
+  listMembers: (filters?: MemberFilters) => request<DirectoryMember[]>(`/members${receiptQuery(filters)}`),
 
   listReceipts: (filters?: ReceiptFilters) => request<Receipt[]>(`/receipts${receiptQuery(filters)}`),
   receiptSummary: (filters?: ReceiptFilters) =>

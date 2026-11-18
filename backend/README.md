@@ -1,10 +1,22 @@
 # CMS Backend — Christ the King Church
 
-Django + DRF API and PostgreSQL/SQLite backend for Part A (membership records, receipts).
+Django 6.1 + Django REST Framework API on PostgreSQL 17 for Part A (family and member records, receipts). Server time zone is `Asia/Kolkata`.
 
-## Setup & Run
+> **Production:** do not deploy from this README. Follow [docs/PROJECT_STATUS_AND_GO_LIVE.md](../docs/PROJECT_STATUS_AND_GO_LIVE.md), Section 4. Section 1.7 there records the production-readiness review and its fixes.
 
-1. **Environment Variables:** Copy `.env.example` to `.env` and fill in necessary database credentials if you are using PostgreSQL.
+## Setup & Run (development)
+
+1. **Settings file:** copy `backend/.env.example` to `backend/.env`. On a development laptop set at least `DJANGO_DEBUG=true` and `DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1`. Real environment variables override the file, and `CTKC_ENV_FILE` can point at a settings file kept elsewhere.
+
+   | Key | Meaning | Default |
+   |---|---|---|
+   | `DJANGO_DEBUG` | Debug pages and the development fallbacks | **off** |
+   | `DJANGO_SECRET_KEY` | Signing key. **Required when debug is off**: the server refuses to start without it | development key when debug is on |
+   | `DJANGO_ALLOWED_HOSTS` | Addresses people type in the browser, comma-separated | none |
+   | `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | PostgreSQL login | `cms`, `postgres`, `postgres`, `localhost`, `5432` |
+   | `CTKC_MEDIA_ROOT` | Folder for uploaded files | `backend/media` |
+   | `CTKC_LOG_DIR` | Folder for `django-errors.log` | `backend/logs` |
+   | `CTKC_ADMIN_USER`, `CTKC_ADMIN_PASSWORD`, `CTKC_ADMIN_EMAIL` | Login created by `seed_admin` | `admin`, none, none |
 2. **Virtual Environment:**
    ```bash
    python -m venv venv
@@ -13,27 +25,36 @@ Django + DRF API and PostgreSQL/SQLite backend for Part A (membership records, r
    # On macOS/Linux:
    source venv/bin/activate
    ```
-3. **Install Dependencies:**
+3. **Install Dependencies** (pinned versions, including Waitress for production):
    ```bash
    pip install -r requirements.txt
-   # (If requirements.txt is missing, ensure standard Django and DRF packages are installed)
    ```
-4. **Database Setup (PostgreSQL):**
-   Ensure PostgreSQL is installed and running natively on your machine on port `5432`. (The current environment connects directly to this native local instance).
-   *Note: `docker-compose.yml` is provided as an alternative documented dev layout, but is not currently used.*
+4. **Database Setup (PostgreSQL 17):**
+   Install PostgreSQL natively and keep it on port `5432`, then create the database: `CREATE DATABASE cms;`.
+   *Note: `docker-compose.yml` names PostgreSQL 16 and is not used.*
 
-   To load the initial schema (if required, instead of Django migrations):
-   ```bash
-   psql -h localhost -U postgres -d cms -f schema.sql
-   ```
-5. **Run Migrations:**
+   Create tables with **migrations only**. They also create the lookup lists (relationship types, document types, contribution categories). `schema.sql` is the reference description of the schema, kept in step with the models. Do not load it into a database that Django migrations will manage, because the two would conflict.
+5. **Run Migrations and create the login:**
    ```bash
    python manage.py migrate
+   python manage.py seed_admin --password "<choose one>"
    ```
-6. **Start Development Server:**
+   With debug off, `seed_admin` refuses to run without a password (from `--password` or `CTKC_ADMIN_PASSWORD`) and refuses the published development password `ctkc-admin`. With debug on it falls back to `ctkc-admin`, for laptops only.
+6. **Start Development Server** (development only; production uses Waitress behind Caddy, see the go-live guide):
    ```bash
    python manage.py runserver
    ```
+
+## Tests
+
+```bash
+python manage.py test
+```
+160 tests across `accounts`, `cms_backend` (start-up settings, each checked in a fresh process), `membership` and `finance`. They run on a throwaway test database, so the database user needs permission to create databases. One finance test deliberately makes a save fail, so an "Internal Server Error ... boom" line in the output is expected.
+
+## Errors and logs
+
+With debug off, application errors are written to `django-errors.log` in `CTKC_LOG_DIR` (rotating, 5 files of 5 MB) and to the console the server was started from.
 
 ## Uploads & File Storage
 
@@ -64,11 +85,16 @@ The existing upload endpoint already writes via Django's `default_storage`, whic
 For a later scale-up, direct-to-bucket browser uploads can avoid routing large file bodies through Django, but require a separate authenticated presigned-upload workflow, strict key/size/type constraints, and a finalize step before the owning record stores the object key. The current server-mediated `POST /api/uploads` flow is simpler and should remain until that additional complexity is needed.
 
 ## Utilities
-- `load_and_validate_batch1.py` & `data_load_batch1.sql`: Scripts used for initial data migration, validation, and database population from legacy data.
+- `load_and_validate_batch1.py` & `data_load_batch1.sql`: one-time load and validation of the Batch 1 legacy data.
+  - The loader empties the families and members tables with `TRUNCATE ... CASCADE`, which would also delete every receipt. So it **refuses to run** if the database holds any families, members or receipts, and needs an explicit flag: `python load_and_validate_batch1.py --i-understand-this-deletes-everything`.
+  - `data_load_batch1.sql` contains members' personal data, so it is **not in Git** (see `.gitignore`). Keep it on the development laptop and copy it to the church PC by USB when loading. `output.txt` and `load_results.txt` (old loader logs with personal data) are also kept out of Git.
+- `check_django.py` and `scratch_ddl.py` are old scratch scripts and can be removed.
 
 ## Structure
-- `membership/` — Core apps: families, members, relationship types, documents.
-- `finance/` — Handling receipts and contribution categories.
-- `accounts/` — User management and authentication.
+- `membership/`: families, members, relationship types, document types, family documents; approval and membership numbers; transfer-out (former members).
+  - `GET /api/members`: active members across all families (`?search=`), or with `?celebration=birthday|anniversary&week_start=YYYY-MM-DD` those whose birth or wedding date falls in that Monday-to-Sunday week (29 February counts as 28 February in other years). The week maths is in `celebrations.py`.
+- `finance/`: contribution categories, treasurers, receipts and line items. Receipts are locked once issued, can only be cancelled with a reason, and keep a copy of the payer and treasurer details. `filters.py` holds the search and filters shared by `GET /api/receipts` and `GET /api/receipts/summary`.
+- `accounts/`: login, logout and current-user endpoints (DRF token authentication), plus the `seed_admin` command.
+- `cms_backend/uploads.py`: `POST /api/uploads` for documents, photos and signatures.
 
 See `AGENTS.md` for schema conventions and business rules before making model changes.

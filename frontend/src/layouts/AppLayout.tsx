@@ -16,6 +16,7 @@ type NavItem = {
 const navItems: NavItem[] = [
   { key: '/', icon: 'grid_view', label: 'Dashboard', section: 'Church' },
   { key: '/families', icon: 'groups', label: 'Families & Members', section: 'Church' },
+  { key: '/members', icon: 'badge', label: 'Members', section: 'Church' },
   { key: '/families/new', icon: 'person_add', label: 'Register Family', section: 'Church' },
   { key: '/receipts/new', icon: 'volunteer_activism', label: 'Contributions & Receipts', section: 'Finance' },
   { key: '/receipts', icon: 'receipt_long', label: 'Receipts', section: 'Finance' },
@@ -48,6 +49,7 @@ export function AppLayout() {
     if (location.pathname.startsWith('/receipts')) return '/receipts'
     if (location.pathname === '/families/new') return '/families/new'
     if (location.pathname.startsWith('/families')) return '/families'
+    if (location.pathname.startsWith('/members')) return '/members'
     return '/'
   }, [location.pathname])
 

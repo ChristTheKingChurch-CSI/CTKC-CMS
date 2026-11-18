@@ -27,8 +27,8 @@ class ReceiptTestCase(TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
-        self.subscription = ContributionCategory.objects.create(name='Monthly Subscription')
-        self.building = ContributionCategory.objects.create(name='Building Fund')
+        self.subscription = ContributionCategory.objects.get_or_create(name='Monthly Subscription')[0]
+        self.building = ContributionCategory.objects.get_or_create(name='Building Fund')[0]
         self.treasurer = Treasurer.objects.create(name='Grace', signature_url='/media/signatures/a.png')
         self.family = Family.objects.create(
             address='1 Church Road',
@@ -37,7 +37,7 @@ class ReceiptTestCase(TestCase):
             approval_document_url='/media/approvals/a.pdf',
             membership_number='CTKC001',
         )
-        head = RelationshipType.objects.create(name='Head of the Family')
+        head = RelationshipType.objects.get_or_create(name='Head of the Family')[0]
         self.head = Member.objects.create(
             family=self.family, sl_no=1, name='Aaron', relationship=head,
             membership_start_year=2000,
@@ -226,6 +226,10 @@ class CancelTests(ReceiptTestCase):
         response = self.cancel(receipt, reason='changing the reason')
         self.assertEqual(response.status_code, 400)
         self.assertEqual(Receipt.objects.get(pk=receipt['receipt_id']).cancellation_reason, 'wrong amount')
+
+    def test_cancel_with_a_bad_id_is_not_found(self):
+        response = self.client.post('/api/receipts/abc/cancel', {'reason': 'typo'}, format='json')
+        self.assertEqual(response.status_code, 404)
 
     def test_cancelled_number_is_never_reused(self):
         first = self.issued()
@@ -680,3 +684,12 @@ class ReceiptClockEdgeTests(ReceiptTestCase):
         receipt = self.issue_at(datetime(2026, 11, 30, 19, 0, tzinfo=dt_timezone.utc))
         self.assertEqual(receipt['receipt_date'], '2026-12-01')
         self.assertEqual(receipt['payment_timing'], 'Arrears')
+
+
+class CategoryListTests(TestCase):
+    def test_contribution_categories_exist_from_migrations(self):
+        self.assertEqual(
+            set(ContributionCategory.objects.values_list('name', flat=True)),
+            {'Monthly Subscription', 'Building Fund', 'Thanks Offering', 'Poor Fund',
+             'Death Relief Fund', 'H/F Auction Due', 'Special Offerings'},
+        )

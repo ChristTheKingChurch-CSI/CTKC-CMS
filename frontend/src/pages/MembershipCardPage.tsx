@@ -1,13 +1,86 @@
 import { Button } from 'antd'
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { api, headOfFamilyName } from '../api'
-import type { Family } from '../api'
+import type { ContributionCategory, Family } from '../api'
 import { ChurchLogo } from '../components/ChurchLogo'
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** The printed card is exactly this size; the print page is set to match. */
+const PAGE_RULE = '@page { size: 175mm 105mm; margin: 0; }'
+
+type CardProps = {
+  family: Family
+  qr: string | null
+  categories: ContributionCategory[]
+}
+
 /**
- * Printable church membership card.
+ * The card itself, drawn in millimetres: header with the QR code, then one row
+ * per contribution category against January to December, and a row of boxes
+ * for the treasurer to sign each month.
+ */
+function Card({ family, qr, categories }: CardProps) {
+  return (
+    <div className="membership-card">
+      <div className="membership-card-head">
+        <div className="membership-card-brand">
+          <ChurchLogo className="membership-card-brand-logo" />
+          <div>
+            <div className="membership-card-church">Christ the King Church</div>
+            <div className="membership-card-kicker">MEMBERSHIP CARD</div>
+          </div>
+        </div>
+        <div className="membership-card-details">
+          <div>
+            <span className="membership-card-label">FAMILY</span>
+            <span className="membership-card-value">{headOfFamilyName(family)}</span>
+          </div>
+          <div>
+            <span className="membership-card-label">MEMBERSHIP NO.</span>
+            <span className="membership-card-value membership-card-number">{family.membership_number}</span>
+          </div>
+          <div>
+            <span className="membership-card-label">YEAR</span>
+            <span className="membership-card-blank" />
+          </div>
+        </div>
+        {qr && <img className="membership-card-qr" src={qr} alt={`QR code for ${family.membership_number}`} />}
+      </div>
+
+      <table className="membership-card-grid">
+        <colgroup>
+          <col className="membership-card-col-category" />
+          {MONTHS.map((m) => <col key={m} />)}
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">Contribution</th>
+            {MONTHS.map((m) => <th scope="col" key={m}>{m}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {categories.map((c) => (
+            <tr key={c.category_id}>
+              <th scope="row">{c.name}</th>
+              {MONTHS.map((m) => <td key={m} />)}
+            </tr>
+          ))}
+          <tr className="membership-card-sign-row">
+            <th scope="row">Treasurer's signature</th>
+            {MONTHS.map((m) => <td key={m} />)}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/**
+ * Printable church membership card (175 mm × 105 mm, landscape).
  *
  * The QR encodes the plain membership number (e.g. "CTKC001") so a USB
  * keyboard-wedge scanner reads it straight into the receipt Identify field.
@@ -17,15 +90,16 @@ import { ChurchLogo } from '../components/ChurchLogo'
 export function MembershipCardPage() {
   const { id } = useParams()
   const [family, setFamily] = useState<Family | null>(null)
+  const [categories, setCategories] = useState<ContributionCategory[]>([])
   const [qr, setQr] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    api
-      .getFamily(Number(id))
-      .then(async (f) => {
+    Promise.all([api.getFamily(Number(id)), api.contributionCategories()])
+      .then(async ([f, cats]) => {
         setFamily(f)
+        setCategories(cats)
         if (f.membership_number) {
           const dataUrl = await QRCode.toDataURL(f.membership_number, {
             margin: 1,
@@ -62,8 +136,11 @@ export function MembershipCardPage() {
     )
   }
 
+  const card = <Card family={family} qr={qr} categories={categories} />
+
   return (
     <div>
+      <style>{PAGE_RULE}</style>
       <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <Link to={`/families/${family.family_id}`} className="btn-ghost" style={{ textDecoration: 'none' }}>
           <span className="material-symbols-outlined" style={{ fontSize: 16 }}>arrow_back</span>
@@ -75,35 +152,10 @@ export function MembershipCardPage() {
         </Button>
       </div>
 
-      <div className="receipt-paper" style={{ maxWidth: 520, margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', borderBottom: '1px solid var(--clr-outline-variant)', paddingBottom: 12, marginBottom: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-            <ChurchLogo className="membership-card-logo" />
-            <strong style={{ fontFamily: 'var(--font-display)', fontSize: 18 }}>Christ the King Church</strong>
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--clr-on-surface-variant)', letterSpacing: '0.06em' }}>
-            CHURCH MEMBERSHIP CARD
-          </div>
-        </div>
+      <div className="membership-card-screen no-print">{card}</div>
 
-        <div style={{ display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
-          {qr && <img src={qr} alt={`QR code for ${family.membership_number}`} width={180} height={180} />}
-          <div style={{ minWidth: 200 }}>
-            <div style={{ fontSize: 11, letterSpacing: '0.06em', color: 'var(--clr-on-surface-variant)', fontFamily: 'var(--font-display)' }}>
-              FAMILY
-            </div>
-            <div className="text-headline-sm" style={{ marginBottom: 12 }}>{headOfFamilyName(family)}</div>
-            <div style={{ fontSize: 11, letterSpacing: '0.06em', color: 'var(--clr-on-surface-variant)', fontFamily: 'var(--font-display)' }}>
-              MEMBERSHIP NO.
-            </div>
-            <div style={{ fontFamily: 'monospace', fontSize: 22, fontWeight: 700 }}>{family.membership_number}</div>
-          </div>
-        </div>
-
-        <div style={{ marginTop: 20, paddingTop: 12, borderTop: '1px dashed var(--clr-outline-variant)', fontSize: 11, color: 'var(--clr-on-surface-variant)', textAlign: 'center' }}>
-          Present this card when making contributions. The QR code can be scanned at the church counter.
-        </div>
-      </div>
+      {/* The printed copy sits outside the app layout, so nothing else lands on the page. */}
+      {createPortal(<div className="membership-card-print">{card}</div>, document.body)}
     </div>
   )
 }
